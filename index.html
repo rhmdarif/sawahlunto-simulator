@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2b2927">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath fill=%27%238f2a22%27 d=%27M2 7 8 1l6 6v8H2z%27/%3E%3C/svg%3E">
+<title>Jelajah Sawahlunto</title>
+<meta name="claude:search" content="Prototipe wisata sejarah virtual 3D kota tua Sawahlunto. Pemain berjalan di kota tambang kolonial, masuk ke Museum Goedang Ransoem, dan membaca 16 papan informasi beserta sumbernya. Kamera orang pertama dan orang ketiga, untuk desktop dan HP. Virtual tour, walking simulator, Three.js.">
+</head>
+<body>
+<canvas id="gl" aria-label="Kota tua Sawahlunto dalam 3D"></canvas>
+
+<section id="mulai" class="mulai">
+  <div class="mulai-isi">
+    <h1>Jelajah Sawahlunto</h1>
+    <p>Berjalanlah di kota tambang peninggalan Hindia Belanda, masuk ke dapur umum tahun 1918, dan baca kisahnya di 16 papan informasi.</p>
+    <button id="btn-mulai" class="utama" disabled>Menyiapkan kota…</button>
+    <p class="cara" id="cara"></p>
+    <p class="kecil">Prototipe skala 1:1. Letak jalan, sungai, rel, dan bangunan mengikuti OpenStreetMap, konturnya dari data ketinggian. Tinggi dan tampak rumah biasa adalah perkiraan.</p>
+  </div>
+</section>
+
+<div id="hud" hidden>
+  <div class="atas">
+    <p id="lokasi" role="status"></p>
+    <div class="tombol">
+      <button id="btn-kendaraan">Mode: <span>jalan </span><span>kaki</span></button>
+      <button id="btn-kamera">Kamera: <span class="lega">orang </span><span>ketiga</span></button>
+      <button id="btn-arah"><span class="lega">Arah kamera: </span><span class="sempit">Arah: </span><span>bebas</span></button>
+      <button id="btn-suara" aria-pressed="true">Suara: nyala</button>
+      <button id="btn-peta">Peta <span id="hitung"></span></button>
+    </div>
+  </div>
+  <p id="sapa" hidden></p>
+  <button id="btn-baca" class="utama" hidden></button>
+  <div id="stik" aria-hidden="true"><i></i></div>
+</div>
+
+<aside id="panel" role="dialog" aria-labelledby="p-judul" hidden>
+  <button class="tutup" data-tutup>Tutup</button>
+  <h2 id="p-judul"></h2>
+  <p id="p-masa"></p>
+  <div id="p-isi"></div>
+  <div id="p-beda"></div>
+  <h3>Sumber</h3>
+  <ul id="p-sumber"></ul>
+</aside>
+
+<section id="peta" role="dialog" aria-labelledby="peta-judul" hidden>
+  <button class="tutup" data-tutup>Tutup</button>
+  <h2 id="peta-judul">Peta kota tua</h2>
+  <p id="peta-ket"></p>
+  <div class="peta-isi">
+    <div><div id="peta-gambar"><canvas width="1140" height="1410"></canvas></div><p class="atribusi">Data peta © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">kontributor OpenStreetMap</a></p></div>
+    <ol id="peta-daftar"></ol>
+  </div>
+</section>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

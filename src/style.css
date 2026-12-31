@@ -1,0 +1,78 @@
+/* Warna dari kota: kapur dinding, arang, genteng merah, kuningan papan. */
+:root { --kapur: #f6f2e8; --arang: #2b2927; --genteng: #8f2a22; --kuningan: #e0ae42; --abu: #625b51; --garis: #d3cab8; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--arang); color: var(--arang); font: 400 17px/1.55 "Source Sans 3", sans-serif; overscroll-behavior: none; }
+h1, h2, h3, button { font-family: "Zilla Slab", serif; }
+h1, h2, h3, p { margin: 0; text-wrap: pretty; }
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; cursor: grab; }
+#gl:active { cursor: grabbing; }
+button { min-height: 44px; padding: 8px 16px; border: 0; border-radius: 4px; background: var(--kapur); color: var(--arang); font-size: 17px; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+button:hover { background: #fff; }
+:focus-visible { outline: 3px solid var(--kuningan); outline-offset: 2px; }
+.utama { background: var(--genteng); color: #fff; }
+.utama:hover { background: #a5352b; }
+.utama:disabled { background: #57504a; cursor: wait; }
+
+.mulai { position: fixed; inset: 0; display: flex; align-items: flex-end; background: linear-gradient(0deg, rgba(28,25,22,.92) 0%, rgba(28,25,22,.7) 45%, rgba(28,25,22,0) 80%); color: var(--kapur); }
+.mulai-isi { max-width: 660px; padding: 0 max(24px, 6vw) max(36px, 7vh); }
+.mulai h1 { font-size: clamp(42px, 8vw, 84px); line-height: .98; font-weight: 700; margin-bottom: 18px; letter-spacing: -.01em; }
+.mulai p { font-size: 19px; }
+.mulai .utama { margin: 24px 0 16px; font-size: 20px; padding: 12px 28px; }
+.mulai .cara { font-size: 16px; }
+.mulai .kecil { font-size: 15px; color: #d3cab8; margin-top: 6px; }
+
+.atas { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; pointer-events: none; }
+.atas button { pointer-events: auto; }
+#lokasi { background: var(--arang); color: var(--kapur); padding: 9px 16px; border-radius: 4px; font: 600 18px/1.4 "Zilla Slab", serif; }
+.tombol { display: flex; gap: 8px; flex-shrink: 0; }
+.tombol button:disabled { opacity: .55; cursor: not-allowed; }
+.sempit { display: none; }
+@media (max-width: 1280px) { .atas, .tombol { flex-wrap: wrap; } .tombol { flex-shrink: 1; } }
+#sapa { position: fixed; width: max-content; max-width: min(300px, 80vw); transform: translate(-50%, -100%); padding: 8px 14px; border-radius: 4px; background: var(--kapur); font-size: 16px; line-height: 1.35; pointer-events: none; }
+#btn-baca { position: fixed; left: 50%; bottom: max(40px, 8vh); transform: translateX(-50%); font-size: 19px; padding: 12px 24px; max-width: calc(100vw - 32px); }
+#stik { display: none; position: fixed; left: 26px; bottom: 34px; width: 124px; height: 124px; border-radius: 50%; border: 2px solid rgba(246,242,232,.75); background: rgba(43,41,39,.35); pointer-events: none; }
+#stik i { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px; border-radius: 50%; background: var(--kapur); }
+
+#panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(480px, 100vw); padding: 26px 30px 40px; overflow-y: auto; background: var(--kapur); }
+.tutup { float: right; margin: -6px -8px 8px 12px; background: var(--arang); color: var(--kapur); }
+.tutup:hover { background: #46413c; }
+#panel h2 { font-size: 34px; line-height: 1.08; font-weight: 700; }
+#p-masa { margin: 8px 0 22px; color: var(--genteng); font-weight: 600; font-size: 18px; }
+#p-isi p { margin-bottom: 14px; font-size: 18px; }
+#p-beda:not(:empty) { margin: 22px 0 0; padding: 14px 0; border-top: 1px solid var(--garis); border-bottom: 1px solid var(--garis); font-size: 16px; color: var(--abu); }
+#p-beda strong { color: var(--arang); }
+#panel h3 { margin: 24px 0 6px; font-size: 18px; }
+#p-sumber { margin: 0; padding: 0; list-style: none; font-size: 16px; }
+#p-sumber a { display: block; padding: 7px 0; color: #7a241d; overflow-wrap: anywhere; }
+
+#peta { position: fixed; inset: 0; padding: 24px max(24px, 4vw); overflow-y: auto; background: var(--kapur); }
+#peta h2 { font-size: 34px; line-height: 1.1; }
+#peta-ket { margin: 6px 0 18px; color: var(--abu); }
+.peta-isi { display: grid; grid-template-columns: minmax(0, 660px) minmax(280px, 460px); gap: 32px; align-items: start; }
+#peta-gambar { position: relative; }
+#peta-gambar canvas { width: 100%; display: block; border-radius: 4px; }
+#peta-gambar span { position: absolute; width: 26px; height: 26px; margin: -13px; border-radius: 50%; background: var(--genteng); color: #fff; font: 600 14px/26px "Zilla Slab", serif; text-align: center; pointer-events: none; }
+#peta-gambar span.sudah { background: var(--kapur); color: var(--arang); box-shadow: inset 0 0 0 2px var(--arang); }
+#peta-gambar span.lebar { width: 52px; margin: -13px -26px; border-radius: 13px; }
+#peta-gambar b { position: absolute; width: 0; height: 0; margin: -12px -8px; border: 8px solid transparent; border-top: 0; border-bottom: 24px solid #1c5f8a; pointer-events: none; }
+.atribusi { margin: 6px 0 0; font-size: 14px; color: var(--abu); }
+#peta-daftar { margin: 0; padding: 0; list-style: none; }
+#peta-daftar button { display: grid; grid-template-columns: 30px 1fr auto; gap: 6px; width: 100%; text-align: left; padding: 8px 6px; background: none; border-bottom: 1px solid var(--garis); border-radius: 0; font: 400 17px/1.4 "Source Sans 3", sans-serif; }
+#peta-daftar button:hover { background: #ebe4d3; }
+#peta-daftar em { font-style: normal; color: var(--abu); font-size: 15px; }
+
+@media (pointer: coarse) { #stik { display: block; } #btn-baca { bottom: 178px; } }
+@media (max-width: 760px) {
+  #panel { top: auto; width: 100%; max-height: 72vh; padding: 22px 22px 36px; }
+  #panel h2, #peta h2 { font-size: 28px; }
+  .peta-isi { grid-template-columns: 1fr; gap: 18px; }
+  #peta-gambar span { width: 18px; height: 18px; margin: -9px; font-size: 12px; line-height: 18px; }
+  #peta-gambar span.lebar { width: 38px; margin: -9px -19px; }
+  #lokasi { font-size: 16px; padding: 10px 12px; }
+  .atas { flex-wrap: wrap; }
+  .lega { display: none; }
+  .sempit { display: inline; }
+  .atas button { font-size: 16px; padding: 8px 11px; }
+}
+@media (max-height: 480px) { .mulai h1 { font-size: 40px; margin-bottom: 8px; } .mulai .utama { margin: 12px 0 8px; } #panel { max-height: none; } }
