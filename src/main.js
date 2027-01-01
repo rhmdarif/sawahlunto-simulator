@@ -226,8 +226,8 @@ function geserMulai() {
   }
 }
 function saatPemainBerubah(orang) {
-  const n = orang.length; $('btn-salam').hidden = !n; $('jumlah').textContent = n + 1;
-  $('hadir').hidden = !n; $('hadir').textContent = `${n} pemain lain sedang di kota.`;
+  const n = orang.length; $('btn-salam').firstElementChild.textContent = n ? 'Lambai' : 'Pemain'; $('jumlah').textContent = n + 1;
+  if (bersama) $('hadir').textContent = bersama.status();
   if (main.mode === 'peta') gambarPemain();
 }
 export function keTitik(id) {
@@ -258,7 +258,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyV') return gantiKamera();
   if (e.code === 'KeyB') return gantiKendaraan();
   if (e.code === 'KeyC') return gantiArah();
-  if (e.code === 'KeyH' && !$('btn-salam').hidden) return bersama.lambaikan();
+  if (e.code === 'KeyH') return salam();
   if (TOMBOL[e.code]) { tombol.add(TOMBOL[e.code]); e.preventDefault(); }
 });
 addEventListener('keyup', (e) => tombol.delete(TOMBOL[e.code]));
@@ -300,7 +300,9 @@ kanvas.addEventListener('pointercancel', lepas);
 document.querySelectorAll('[data-tutup]').forEach((t) => { t.onclick = () => tampil('jalan'); });
 $('btn-baca').onclick = () => dekat && buka(dekat.id);
 $('btn-peta').onclick = bukaPeta;
-$('btn-salam').onclick = () => bersama.lambaikan();
+// Sendirian: tombolnya menjelaskan keadaan sambungan. Ada orang lain: melambaikan tangan.
+const salam = () => (bersama.daftar().length ? bersama.lambaikan() : bersama.beriTahu());
+$('btn-salam').onclick = salam;
 function gantiKamera(ke = main.orang === 3 ? 1 : 3) {
   main.orang = ke; jarakKamera = 0.8;
   $('btn-kamera').lastElementChild.textContent = ke === 3 ? 'ketiga' : 'pertama';
@@ -482,6 +484,7 @@ async function siap() {
   dunia = buildWorld(scene, sentuh, { main, kendara, camera, tampil, gantiKendaraan, tenang }); penjaga = buatPenjaga(scene);
   ramai = buatKeramaian(scene, { dunia, penjaga, main, camera, kendara, sentuh, batas: BOUNDS, klakson, bunyiLalu, arah: () => arahTokoh });
   bersama = buatBersama(scene, { main, kendara, camera, tokoh, penjaga, batas: BOUNDS, sentuh, arah: () => arahTokoh, saatBerubah: saatPemainBerubah });
+  saatPemainBerubah(bersama.daftar());
   ukur(); hitung(); gambarPeta();
   renderer.shadowMap.autoUpdate = false;
   renderer.setAnimationLoop(bingkai);

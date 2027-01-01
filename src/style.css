@@ -20,6 +20,7 @@ button:hover { background: #fff; }
 .mulai p { font-size: 19px; }
 .mulai .utama { margin: 24px 0 16px; font-size: 20px; padding: 12px 28px; }
 .mulai .cara { font-size: 16px; }
+.mulai #hadir { margin-bottom: 8px; font-size: 16px; font-weight: 600; color: var(--kuningan); }
 .mulai .kecil { font-size: 15px; color: #d3cab8; margin-top: 6px; }
 
 .atas { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; pointer-events: none; }
