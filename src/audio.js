@@ -21,6 +21,7 @@ export function mulaiSuara() {
   noise(260, 0.3, 'lowpass').gain.value = 0.035;
 }
 
+export const suaraNyala = () => nyala;
 export function setSuara(on) {
   nyala = on;
   if (ctx) master.gain.setTargetAtTime(on ? 0.7 : 0, ctx.currentTime, 0.05);
@@ -93,4 +94,22 @@ export function sirene() {
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.045, t + 1.5); g.gain.setValueAtTime(0.045, t + 4.5); g.gain.linearRampToValueAtTime(0, t + 7);
     o.connect(g).connect(master); o.start(t); o.stop(t + 7.1);
   }
+}
+
+// Peluit tiga nada lokomotif, `tunda` detik dari sekarang, dan desis uap sekali embus.
+export function peluitKereta(tunda = 0) {
+  if (!ctx || !nyala) return;
+  for (const [f, v] of [[466, 0.05], [587, 0.045], [698, 0.04]]) {
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + tunda;
+    o.type = 'triangle'; o.frequency.setValueAtTime(f * 0.94, t); o.frequency.linearRampToValueAtTime(f, t + 0.15);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.12); g.gain.setValueAtTime(v, t + 0.9); g.gain.linearRampToValueAtTime(0, t + 1.35);
+    o.connect(g).connect(master); o.start(t); o.stop(t + 1.4);
+  }
+}
+export function desisUap() {
+  if (!ctx || !nyala) return;
+  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime;
+  s.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = 620; f.Q.value = 0.6;
+  g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+  s.connect(f).connect(g).connect(master); s.start(t, Math.random() * 2, 0.24);
 }

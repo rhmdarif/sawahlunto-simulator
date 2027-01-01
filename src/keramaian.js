@@ -1,9 +1,9 @@
 // Lalu lintas dan warga. Hanya yang dekat pemain yang dihidupkan; yang tertinggal jauh dipindah ke tempat lain di luar pandangan.
 import * as THREE from 'three';
 import P from './peta-data.js';
-import { tinggi, terhalangAlam, diAspal, pasang } from './kota.js';
+import { tinggi, terhalangAlam, diAspal, pasang, pijak, diDek } from './kota.js';
 import { dari } from './tempat.js';
-import { buatJaringan, lajur, lanjut, belokan } from './jalur.js';
+import { buatJaringan, lajur, lanjut, belokan, SATU_ARAH } from './jalur.js';
 import { buatKeramaian3D, UKURAN, JARAK_RODA } from './orang.js';
 
 const W = (a) => a.map((c) => new THREE.Color(c)), pilih = (a) => a[Math.floor(Math.random() * a.length)], antara = (a, b) => a + Math.random() * (b - a);
@@ -18,6 +18,15 @@ const rupa = () => {
 
 const utama = (no, w) => w > 6 || no === 1 || no === 2; // jalan besar dan Jl. A. Yani lebih ramai
 
+// Peredam kendaraan: tinggi dari dua gandar, goncangan kecil disaring.
+function pegas(k, dt, muka, belakang, h) {
+  const y = (muka + belakang) / 2 + Math.max(0.02, Math.min(0.16, k.naikTuju ?? 0.12)), tanjak = Math.atan2(muka - belakang, h * 2);
+  if (k.yHalus === undefined || Math.abs(k.yHalus - y) > 1.2) { k.yHalus = y; k.tanjak = tanjak; }
+  const s = 1 - Math.exp(-dt * 9);
+  k.yHalus += (y - k.yHalus) * s; k.yHalus = Math.max(y - 0.1, Math.min(y + 0.1, k.yHalus));
+  k.tanjak += (tanjak - k.tanjak) * s; k.y = k.yHalus;
+}
+
 export function buatKeramaian(scene, { dunia, penjaga, main, camera, kendara, sentuh, batas, klakson, bunyiLalu, arah }) {
   const nKendaraan = sentuh ? 14 : 28, nPejalan = sentuh ? 12 : 26, gambar = buatKeramaian3D(scene, 96), depan = new THREE.Vector3();
   const jauh = (x, z) => Math.hypot(x - main.x, z - main.z);
@@ -25,7 +34,7 @@ export function buatKeramaian(scene, { dunia, penjaga, main, camera, kendara, se
   const tersembunyi = (x, z, dekat, nyata) => { const dx = x - camera.position.x, dz = z - camera.position.z, d = Math.hypot(dx, dz); return d > nyata || (d > dekat && (dx * depan.x + dz * depan.z) / d < 0.25); };
   // Permukaan jalan digambar sedikit di atas tanah; selisihnya dicari dengan sinar beberapa kali sedetik saja.
   const napak = (o, dt) => {
-    const t = tinggi(o.x, o.z); o.cek = (o.cek ?? 0) - dt;
+    const t = pijak(o.x, o.z, o.y ?? 99); o.cek = (o.cek ?? 0) - dt;
     if (o.cek < 0 && jauh(o.x, o.z) < 60) { o.cek = 0.25 + Math.random() * 0.1; const h = penjaga.lantai.sinar(o.x, t + 0.6, o.z, 0, -1, 0, 0.8); o.naikTuju = h < 0.8 ? 0.6 - h : 0; o.naik ??= o.naikTuju; }
     o.naik = (o.naik ?? 0.12) + ((o.naikTuju ?? 0.12) - (o.naik ?? 0.12)) * Math.min(1, dt * 12); o.y = t + o.naik;
   };
@@ -34,7 +43,7 @@ export function buatKeramaian(scene, { dunia, penjaga, main, camera, kendara, se
   const J = buatJaringan(batas), tepi = { motor: 0.35, sepeda: 0.7 };
   // Lajur menghindari benda diam (tiang, mobil parkir); yang tetap terhalang tidak dilewati.
   const buntu = new Set();
-  J.ruas.forEach((r, n) => { for (const a of [1, -1]) { for (const t of [0, ...Object.values(tepi)]) lajur(r, a, Math.max(0, Math.min(t, r.w / 4 - 0.55)), (x, z) => dunia.kena(x, z, t ? 0.45 : 0.9)); if (r.buntu?.[a]) buntu.add(`${n},${a}`); } });
+  J.ruas.forEach((r, n) => { for (const a of [1, -1]) { for (const t of [0, ...Object.values(tepi)]) lajur(r, a, Math.max(0, Math.min(t, r.w / 4 - 0.55)), (x, z) => dunia.kena(x, z, t ? 0.45 : 0.9)); if (r.buntu?.[a] || (SATU_ARAH[r.no] && SATU_ARAH[r.no] !== a)) buntu.add(`${n},${a}`); } });
   const mulai = J.ruas.flatMap((r, n) => (r.pakai ? [1, -1].flatMap((a) => (buntu.has(`${n},${a}`) ? [] : lajur(r, a).flatMap((p, i, l) => (i % (utama(r.no, r.w) ? 2 : 5) || i > l.length - 3 ? [] : [[n, a, i, ...p]])))) : []));
   const kendaraan = Array.from({ length: nKendaraan }, (_, i) => ({ id: i, jenis: ['motor', 'mobil', 'motor', 'angkot', 'mobil', 'motor', 'sepeda', 'motor', 'pikap', 'mobil'][i % 10], hidup: false }));
   const ambil = (r, a, t) => lajur(r, a, Math.max(0, Math.min(t, r.w / 4 - 0.55)));
@@ -58,9 +67,9 @@ export function buatKeramaian(scene, { dunia, penjaga, main, camera, kendara, se
     k.hidup = false; if (cukup()) return;
     for (let n = 0; n < 30; n++) {
       const [r, a, i, x, z] = pilih(mulai), d = jauh(x, z);
-      if (d > 180 || (awal ? d < 12 : !tersembunyi(x, z, 55, 150)) || kendaraan.some((o) => o.hidup && Math.hypot(o.x - x, o.z - z) < 20)) continue;
+      if (diDek(x, z, 99) || d > 180 || (awal ? d < 12 : !tersembunyi(x, z, 55, 150)) || kendaraan.some((o) => o.hidup && Math.hypot(o.x - x, o.z - z) < 20)) continue;
       k.tepi = tepi[k.jenis] || 0; k.ruas = [r, a]; k.jalur = [...ambil(J.ruas[r], a, k.tepi)]; k.i = Math.min(i, k.jalur.length - 2); k.sisa = 0; tambahJalur(k);
-      Object.assign(k, { hidup: true, warna: pilih(CAT[k.jenis]), rupa: rupa(), maks: antara(...LAJU[k.jenis]), laju: 4, tunggu: 0, tembus: 0, putar: 0, miring: 0, tanjak: 0, naik: undefined, naikTuju: undefined, cek: 0, bunyi: 0 });
+      Object.assign(k, { hidup: true, warna: pilih(CAT[k.jenis]), rupa: rupa(), maks: antara(...LAJU[k.jenis]), laju: 4, tunggu: 0, tembus: 0, putar: 0, miring: 0, tanjak: 0, naik: undefined, naikTuju: undefined, yHalus: undefined, cek: 0, bunyi: 0 });
       const q = di(k, 0.5); k.yaw = Math.atan2(x - q[0], z - q[1]); k.x = x; k.z = z; k.y = tinggi(x, z); lingkar(k); return;
     }
     k.hidup = false;
@@ -91,7 +100,7 @@ export function buatKeramaian(scene, { dunia, penjaga, main, camera, kendara, se
     if (k.tunggu > 4 && !olehPemain) { k.tembus = 2.5; k.tunggu = 0; } // jangan sampai saling menunggu selamanya
     const maju = k.laju * dt, p = di(k, maju); k.i = p[2]; k.sisa = p[3];
     const h = JARAK_RODA[k.jenis] / 2, m = di(k, h), g = di(k, -h), yaw = Math.atan2(g[0] - m[0], g[1] - m[1]), putaran = dt ? sudut(yaw - k.yaw) / dt : 0; k.yaw = yaw; k.x = p[0]; k.z = p[1];
-    napak(k, dt); k.tanjak = Math.atan2(tinggi(m[0], m[1]) - tinggi(g[0], g[1]), h * 2);
+    napak(k, dt); pegas(k, dt, pijak(m[0], m[1], k.y), pijak(g[0], g[1], k.y), h);
     if (tepi[k.jenis]) { k.miring += (THREE.MathUtils.clamp((k.laju * putaran) / 9.8, -0.4, 0.4) - k.miring) * Math.min(1, dt * 6); k.putar += (maju / 0.33) / 2.4; }
     lingkar(k);
   }
@@ -107,7 +116,7 @@ export function buatKeramaian(scene, { dunia, penjaga, main, camera, kendara, se
         const [ax, az] = pts[i - 1], [bx, bz] = pts[i], l = Math.hypot(bx - ax, bz - az); if (!l) continue; const ux = (bx - ax) / l, uz = (bz - az) / l;
         for (let s = 0.5; s < l; s++) {
           const calon = (w >= 5.5 ? [0.6, 0.95, 0.3, 1.3] : [-0.25, 0.35, 0.8]).map((g) => w / 2 + g).filter((g) => akhir === null || Math.abs(g - akhir) < 0.75);
-          const g = calon.find((g) => { const x = ax + ux * s + uz * sisi * g, z = az + uz * s - ux * sisi * g; return bebasOrang(x, z) && !diAspal(x, z, no, 0.1); });
+          const g = calon.find((g) => { const x = ax + ux * s + uz * sisi * g, z = az + uz * s - ux * sisi * g; return bebasOrang(x, z) && !diAspal(x, z, no, 0.1) && Math.abs(tinggi(x, z) - tinggi(ax + ux * s, az + uz * s)) < 0.35; }); // trotoar yang jauh lebih tinggi atau rendah dari jalannya dilewati
           if (g === undefined) { tutup(); continue; }
           const p = [ax + ux * s + uz * sisi * g, az + uz * s - ux * sisi * g], e = kini.at(-1);
           if (e) { const d = Math.hypot(p[0] - e[0], p[1] - e[1]); if (d < 0.35) continue; if (d > 2.2 || Math.abs(tinggi(...p) - tinggi(...e)) > 0.5) tutup(); }
@@ -122,7 +131,7 @@ export function buatKeramaian(scene, { dunia, penjaga, main, camera, kendara, se
   function lahirOrang(o, awal) {
     for (let n = 0; n < 30; n++) {
       const [t, i, x, z] = pilih(titikJalan), d = jauh(x, z);
-      if (d > 120 || (awal ? d < 5 : !tersembunyi(x, z, 28, 85)) || pejalan.some((p) => p.hidup && Math.hypot(p.x - x, p.z - z) < 4)) continue;
+      if (diDek(x, z, 99) || d > 120 || (awal ? d < 5 : !tersembunyi(x, z, 28, 85)) || pejalan.some((p) => p.hidup && Math.hypot(p.x - x, p.z - z) < 4)) continue;
       const arah = Math.random() < 0.5 ? 1 : -1, l = trotoar[t]; Object.assign(o, { hidup: true, t2: l, i, arah, x, z, y: tinggi(x, z), rupa: rupa(), naik: undefined, naikTuju: undefined, cek: 0, tahan: 0 });
       const q = l[i + arah] || l[i - arah]; o.yaw = Math.atan2(x - q[0], z - q[1]); return;
     }

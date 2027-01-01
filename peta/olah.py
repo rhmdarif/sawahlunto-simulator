@@ -1,6 +1,7 @@
 """Mengubah data OpenStreetMap + ketinggian menjadi src/peta-data.js.
 Satuan meter, pusat (0,0) = 0.6817 LS 100.7777 BT, x ke timur, z ke selatan.
 Data peta (c) kontributor OpenStreetMap, ODbL. Ketinggian: AWS Terrain Tiles.
+AWAS: src/peta-data.js sekarang memuat suntingan yang belum ada di skrip ini (lihat README). Menjalankannya menimpa suntingan itu.
 Jalankan: python peta/olah.py   (perlu Pillow dan numpy)"""
 import json, math, os, random
 from functools import lru_cache

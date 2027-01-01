@@ -10,24 +10,38 @@ Prototipe R&D: wisata sejarah virtual kota tua Sawahlunto, satu level, berjalan 
 
 | Berkas | Isi |
 | --- | --- |
-| `src/content.js` | 16 titik informasi, letaknya, catatan perbedaan, dan sumbernya. Ubah teks di sini. |
+| `src/content.js` | 30 titik informasi, letaknya, catatan perbedaan, dan sumbernya. Ubah teks di sini. |
 | `src/tempat.js` | Letak, arah hadap, dan ukuran bangunan utama. Geser bangunan di sini. |
 | `src/world.js` | Model bangunan utama, museum, dan papan. |
 | `src/kawasan.js` | Masjid Agung, stasiun, Gedung Pusat Kebudayaan, dan Lapangan Segitiga beserta benda di sekitarnya, dicocokkan dengan Street View. |
 | `src/ruas.js` | Ruas Masjid Agung sampai stasiun: dua jembatan di atas Batang Lunto, tembok penahan, pasar, gapura, dan benda di tepi jalan. |
 | `src/kotatua.js` | Rupa jalan di seluruh kota: kanstin, garis, tiang listrik, pagar, tembok penahan, ruko gonjong, lapangan, pelataran pasar, halaman silo. |
+| `src/wisata.js` | Objek wisata tambahan: Rumah Pek Sin Kek, Roemah Komidi, Hotel Ombilin, gerbang Santa Lucia dan Museum Tambang, Tugu M. Yamin, Taman Koncek, penanda tiga museum budaya. |
+| `src/kereta.js`, `src/film.js` | Gerbong Mak Itam yang bisa dinaiki, kendali filmnya, dan gambar serta narasi tiap bab film. |
+| `src/rambu.js` | Rambu dilarang masuk dan belok kiri di Jl. A. Yani, serta peringatan bagi pemain yang melawan arah. |
+| `src/lintasan.js` | Pita jalan menerus dengan tikungan mulus. |
 | `src/kota.js` | Jalan, sungai, jembatan, rel, rumah, bukit, pohon dari data peta. |
-| `src/peta-data.js` | Dibuat oleh `python peta/olah.py` dari `peta/osm.json`. Jangan diubah langsung. |
+| `src/peta-data.js` | Data peta. Dasarnya dari `python peta/olah.py` dan `peta/osm.json`, lalu disunting lagi di luar skrip itu. **Jangan jalankan ulang `olah.py` tanpa cadangan**, lihat di bawah. |
 | `src/builder.js` | Pembuat geometri dan penghalang jalan. |
 | `src/materials.js` | Warna, tekstur, dan papan tulisan (semua dibuat lewat kode). |
 | `src/main.js` | Kontrol, berkendara (tombol B), kamera (orang pertama dan ketiga, tombol V; otomatis atau bebas, tombol C), panel, dan peta. |
 | `src/kendaraan.js` | Model dan sifat jalan sepeda dan sepeda motor (kecepatan, rem, belok). |
-| `src/jalur.js` | Jaringan lajur kendaraan dari data jalan OpenStreetMap. |
+| `src/jalur.js` | Jaringan lajur kendaraan dari data jalan OpenStreetMap, serta aturan satu arah Jl. A. Yani. |
 | `src/keramaian.js`, `src/orang.js` | Lalu lintas, pejalan kaki, warga yang berkumpul, sepak bola, dan cara menggambarnya. |
 | `src/tokoh.js` | Karakter pemain dan penjaga agar kamera orang ketiga tidak menembus tembok atau atap. |
-| `src/audio.js` | Suara sungai, burung, langkah, dan sirene. |
+| `src/audio.js` | Suara sungai, burung, langkah, sirene, peluit, dan uap kereta. |
 
 Data peta © kontributor OpenStreetMap, lisensi ODbL. Atribusinya tampil di layar peta dan harus dipertahankan.
+
+## Data peta yang belum bisa dibuat ulang
+
+Versi 31 Desember 2026 memuat tiga perubahan pada `src/peta-data.js` yang belum ada di `peta/olah.py`:
+
+- titik jalan dihaluskan, dan tiap jalan mencatat jalan penyambung di kedua ujungnya (unsur kelima);
+- kontur di sekitar jalan diubah;
+- sebagian tapak bangunan digeser atau dikecilkan, dan papan nama Rumah Pek Sin Kek, Pegadaian, serta Museum Tambang dipindah ke `src/wisata.js`.
+
+Menjalankan `olah.py` menimpa semuanya, dan kode sekarang membutuhkan unsur kelima itu.
 
 ## Yang disederhanakan
 

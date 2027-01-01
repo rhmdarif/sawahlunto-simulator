@@ -7,6 +7,7 @@ import { Petak } from './builder.js';
 import { PELATARAN } from './kawasan.js';
 import { kotaTua, rukoGonjong, tribun, diKotaTua } from './kotatua.js';
 import { POINTS } from './content.js';
+import { petakPita } from './lintasan.js';
 import { ruasMasjid, bangunanRuas, atapGonjong, diRuas } from './ruas.js';
 
 export const SUNGAI = 4.6; // setengah lebar
@@ -26,7 +27,7 @@ export const jarakSungai = (x, z) => air.di(x, z).reduce((m, s) => Math.min(m, j
 export const diJalan = (x, z, lebih = 0) => lintas.di(x, z).some((s) => jarakRuas(s, x, z) < s.r + lebih);
 
 // Titik ini berada di aspal jalan lain? `no` = jalan yang sedang digambar.
-export const diAspal = (x, z, no, r = 0) => lintas.di(x, z).some((s) => s.no !== no && jarakRuas(s, x, z) < (s.jalan ? s.w / 2 : 1.6) + r);
+export const diAspal = (x, z, no, r = 0) => lintas.di(x, z).some((s) => s.no !== no && !P.jalan[no]?.[4].includes(s.no) && jarakRuas(s, x, z) < (s.jalan ? s.w / 2 : 1.6) + r);
 
 const K = P.kontur, NX = K.x.length;
 const kolom = (a, v) => { let i = 0, j = a.length - 2; while (i < j) { const m = (i + j + 1) >> 1; if (a[m] <= v) i = m; else j = m - 1; } return i; };
@@ -44,7 +45,15 @@ const dekDi = (x, z, y) => DEK.find((d) => {
   return s > -0.5 && s < d.l + 0.5 && Math.abs((x - d.ax) * uz - (z - d.az) * ux) < d.w / 2 - 0.45;
 });
 export const diDek = (x, z, y) => !!dekDi(x, z, y);
-export const pijak = (x, z, y) => dekDi(x, z, y)?.y ?? tinggi(x, z);
+// Jl. atas di samping jembatan (TANGGUL) digambar datar setinggi 11,94 m walau tanah di bawahnya sudah menurun.
+const TANGGUL = 1451347214, TINGGI_TANGGUL = 11.94, Q = P.jalan.find((j) => j[3] === TANGGUL)[1];
+const LERENG = Q.slice(2).flatMap((_, i) => (i % 2 ? [] : [{ ax: Q[i], az: Q[i + 1], bx: Q[i + 2], bz: Q[i + 3] }]));
+const diTanggul = (x, z) => LERENG.some((s) => jarakRuas(s, x, z) < 3.7);
+export const pijak = (x, z, y) => {
+  const dek = dekDi(x, z, y)?.y; if (dek !== undefined) return dek;
+  const t = tinggi(x, z);
+  return x > -130 && x < -95 && z > -50 && z < 60 && TINGGI_TANGGUL > t && y > TINGGI_TANGGUL - 1 && diTanggul(x, z) ? TINGGI_TANGGUL : t;
+};
 const boleh = (x, z) => K.boleh[(kolom(K.z, z)) * NX + kolom(K.x, x)] === '1';
 // Air hanya bisa diseberangi lewat jembatan; hutan di luar permukiman menjadi batas kota.
 export const terhalangAlam = (x, z) => !boleh(x, z) || (jarakSungai(x, z) < SUNGAI + 0.6 && !lintas.di(x, z).some((s) => jarakRuas(s, x, z) < s.r - 0.35));
@@ -63,12 +72,17 @@ function pita(b, mat, pts, w, y) {
     for (let i = 0; i < 12; i++) { kulit(b, mat, [[x, z], r(0.25, i), r(0.25, i + 1)], y); kulit(b, mat, [r(0.25, i), r(0.5, i), r(0.5, i + 1), r(0.25, i + 1)], y); }
   }
 }
-// Potong bidang cembung menjadi petak 5 m.
+// Jalan: pita menerus dengan tikungan mulus. Trotoar (y rendah) diturunkan di bawah aspal jalan lain supaya tidak menembus.
+function pitaJalan(b, mat, q, w, y, sambung, datar) {
+  const naik = (x, z) => (y > 0.1 ? y : lintas.di(x, z).some((s) => s.jalan && jarakRuas(s, x, z) < s.w / 2 - 0.5) ? -0.2 : y);
+  for (const p of petakPita(q, w, sambung)) b.segi(mat, p.map(([x, z]) => [x, (datar ? Math.max(tinggi(x, z), TINGGI_TANGGUL) : tinggi(x, z)) + naik(x, z), z]), [0, 1, 0], p.map(([x, z]) => [x, -z]));
+}
+// Potong bidang cembung menjadi petak 2,5 m.
 export function hampar(b, mat, poli, y) {
   const potong = (q, s, v, arah) => { const o = [], d = (p) => (p[s] - v) * arah; q.forEach((p, i) => { const r = q[(i + 1) % q.length], a = d(p), c = d(r); if (a >= 0) o.push(p); if (a * c < 0) o.push([0, 1].map((k) => p[k] + ((r[k] - p[k]) * a) / (a - c))); }); return o; };
   const xs = poli.map((p) => p[0]), zs = poli.map((p) => p[1]);
-  for (let x = Math.min(...xs); x < Math.max(...xs); x += 5) for (let z = Math.min(...zs); z < Math.max(...zs); z += 5) {
-    let q = potong(potong(poli, 0, x, 1), 0, x + 5, -1); q = potong(potong(q, 1, z, 1), 1, z + 5, -1);
+  for (let x = Math.min(...xs); x < Math.max(...xs); x += 2.5) for (let z = Math.min(...zs); z < Math.max(...zs); z += 2.5) {
+    let q = potong(potong(poli, 0, x, 1), 0, x + 2.5, -1); q = potong(potong(q, 1, z, 1), 1, z + 2.5, -1);
     if (q.length < 3) continue;
     if (q.reduce((a, p, i) => { const r = q[(i + 1) % q.length]; return a + p[0] * r[1] - r[0] * p[1]; }, 0) > 0) q.reverse();
     kulit(b, mat, q, y);
@@ -95,7 +109,11 @@ export function bangunKota(scene, b, sentuh) {
 
   hampar(b, M.paving, [[-93, 20], [-82, -19], [10, -28], [24, 10], [52, 185], [58, 262], [4, 268]], 0.05); // kawasan pasar
   hampar(b, M.ubin, PELATARAN.masjid, 0.06); hampar(b, M.paving, PELATARAN.segitiga, 0.05);
-  for (const [w, q, gaya] of P.jalan) { const t = pasang(q); if (w >= 5) pita(b, gaya === 2 || gaya === 4 ? M.trotoar : gaya === 5 ? M.paving : M.tanahPadat, t, w + (gaya === 5 ? 9 : 2.4), 0.08); pita(b, w < 2.5 ? M.paving : M.road, t, w, 0.12); }
+  for (const [w, q, gaya, id, sambung] of P.jalan) {
+    const datar = id === TANGGUL;
+    if (w >= 5) pitaJalan(b, gaya === 2 || gaya === 4 ? M.trotoar : gaya === 5 ? M.paving : M.tanahPadat, q, w + (gaya === 5 ? 9 : 2.4), 0.08, sambung, datar);
+    pitaJalan(b, w < 2.5 ? M.paving : M.road, q, w, 0.12, sambung, datar);
+  }
 
   // Tanggul di kedua sisi sungai
   const segAir = ruas(P.sungai, SUNGAI);
@@ -227,6 +245,7 @@ function balkon(b, a, c, l, i) { // lantai atas ruko: teras berpagar kayu
   for (let s = 0; s < l; s += 3.2) b.bidang(kayu, a, c, s, s + 0.16, 3.75, 6.7, o);
   b.teritis(i % 2 ? M.roofKarat : M.roofZinc, a, c, 6.95, 1.6);
 }
+const MUKA_KHUSUS = [79, 92]; // Rumah Pek Sin Kek dan Roemah Komidi: mukanya dibuat di wisata.js
 function bangunan(scene, b, [jenis, titik, kotak, nama], i) {
   const q = pasang(titik), n = q.length, h = { 0: 3.6 + (i % 5) * 0.16, 1: 6.6 + (i % 4) * 0.3, 2: 13, 3: 4.4, 5: 3.1 + (i % 4) * 0.14, 12: 3.5, 7: 4.4, 8: 3, 14: 2.8, 15: 3.1, 17: 4.2, 18: 6.8 }[jenis];
   if (jenis === 13) return rukoGonjong(b, q, kotak);
@@ -258,7 +277,7 @@ function bangunan(scene, b, [jenis, titik, kotak, nama], i) {
       const x = (l * (s + 0.5)) / m, toko = (jenis === 1 || jenis === 5) && k === depan, pintu = k === depan && s === m >> 1;
       if (toko && s === m >> 1) tangga(b, a, c, l, x, lantai);
       if (toko) { const u = Math.min(l / m - 0.5, 2.6) / 2; b.bidang(pintuMat, a, c, x - u, x + u, 0.05, 2.7, 0.07); b.bidang(M.black, a, c, x - 0.03, x + 0.03, 0.05, 2.7, 0.09); }
-      else if (pintu) { b.bidang(M.white, a, c, x - 0.68, x + 0.68, 0, 2.5, 0.06); b.bidang(pintuMat, a, c, x - 0.55, x + 0.55, 0, 2.38, 0.09); tangga(b, a, c, l, x, lantai); }
+      else if (pintu) { b.bidang(M.white, a, c, x - 0.68, x + 0.68, 0, 2.5, 0.06); b.bidang(pintuMat, a, c, x - 0.55, x + 0.55, 0, 2.38, 0.09); if (!MUKA_KHUSUS.includes(i)) tangga(b, a, c, l, x, lantai); }
       else jendela(b, a, c, x, 1.05, 1.5, (i + k) % 3 ? null : pintuMat);
       if (tingkat) jendela(b, a, c, x, 4.3, 1.5, jenis === 18 ? M.maroon : i % 3 ? M.wood : null);
     }

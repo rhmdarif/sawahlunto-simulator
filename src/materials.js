@@ -61,10 +61,10 @@ const paving = tex(512, 2.2, (g, s) => {
   noise(g, s, 6000, 0.1);
 });
 const road = tex(1024, 14, (g, s) => { // aspal kelabu bertambal dan beretak halus
-  fill(g, s, '#85847f'); noise(g, s, 42000, 0.13, 2);
-  for (let i = 0; i < 26; i++) { const x = rnd() * s, y = rnd() * s, r = 40 + rnd() * 110, k = g.createRadialGradient(x, y, 0, x, y, r), v = rnd() > 0.5 ? '205,200,188' : '60,60,60'; k.addColorStop(0, `rgba(${v},${0.05 + rnd() * 0.1})`); k.addColorStop(1, `rgba(${v},0)`); g.fillStyle = k; g.fillRect(0, 0, s, s); }
-  for (let i = 0; i < 5; i++) { g.fillStyle = `rgba(62,62,62,${0.12 + rnd() * 0.14})`; g.fillRect(80 + rnd() * (s - 260), 80 + rnd() * (s - 260), 50 + rnd() * 100, 40 + rnd() * 90); }
-  g.lineWidth = 1.6; for (let i = 0; i < 11; i++) { g.strokeStyle = `rgba(35,35,35,${0.25 + rnd() * 0.25})`; let x = 60 + rnd() * (s - 120), y = 60 + rnd() * (s - 120); g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 9; k++) { x += rnd() * 26 - 13; y += rnd() * 26 - 8; g.lineTo(x, y); } g.stroke(); }
+  fill(g, s, '#85847f'); noise(g, s, 42000, 0.075, 1);
+  for (let i = 0; i < 26; i++) { const x = rnd() * s, y = rnd() * s, r = 40 + rnd() * 110, k = g.createRadialGradient(x, y, 0, x, y, r), v = rnd() > 0.5 ? '205,200,188' : '60,60,60'; k.addColorStop(0, `rgba(${v},${0.02 + rnd() * 0.04})`); k.addColorStop(1, `rgba(${v},0)`); g.fillStyle = k; g.fillRect(0, 0, s, s); }
+  for (let i = 0; i < 5; i++) { g.fillStyle = `rgba(62,62,62,${rnd() * 0})`; g.fillRect(80 + rnd() * (s - 260), 80 + rnd() * (s - 260), 50 + rnd() * 100, 40 + rnd() * 90); }
+  g.lineWidth = 1.6; for (let i = 0; i < 11; i++) { g.strokeStyle = `rgba(35,35,35,${0.03 + rnd() * 0.05})`; let x = 60 + rnd() * (s - 120), y = 60 + rnd() * (s - 120); g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 9; k++) { x += rnd() * 26 - 13; y += rnd() * 26 - 8; g.lineTo(x, y); } g.stroke(); }
 });
 const trotoarT = tex(256, 1.6, (g, s) => { // paving kelabu tua
   fill(g, s, '#5e5d5a');
@@ -129,6 +129,7 @@ const bataT = tex(128, 0.8, (g, s) => { // kisi roster bata
   for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { g.fillStyle = '#3a211a'; g.fillRect(c * 32 + (r % 2 ? 16 : 0) + 5, r * 32 + 6, 20, 19); }
 });
 const L = (color, map, extra = {}) => new THREE.MeshLambertMaterial({ color, ...(map && { map }), ...extra });
+export const bahan = L; // untuk warna yang hanya dipakai di satu bangunan
 const double = { side: THREE.DoubleSide };
 
 export const M = {

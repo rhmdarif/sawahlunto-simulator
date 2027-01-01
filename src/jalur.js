@@ -37,6 +37,18 @@ export function buatJaringan(batas, lebarMin = 5) {
   return { ruas, simpul };
 }
 
+// Aturan lalu lintas: Jl. A. Yani (jalan nomor 2) satu arah ke utara; dari utara wajib belok kiri ke arah gereja.
+export const SATU_ARAH = { 2: 1 };
+const WAJIB = { '85|1': [1] }; // `nomor jalan|arah` -> jalan yang boleh dimasuki di simpang itu
+const SIMPANG_YANI = kunci(-44.2, -27.1);
+// Dari ruas [dari, a], bolehkah masuk ke ruas n searah `arah`?
+function bolehJalan(J, [dari, a], n, arah) {
+  const ke = J.ruas[n].no, r = J.ruas[dari];
+  if (SATU_ARAH[ke] && SATU_ARAH[ke] !== arah) return false;
+  const wajib = WAJIB[`${r.no}|${a}`];
+  return !wajib || (a > 0 ? r.b : r.a) !== SIMPANG_YANI || wajib.includes(ke);
+}
+
 // Lajur kiri sebuah ruas searah `arah`, digeser `tepi` meter lagi ke kiri. Ujungnya dipangkas untuk belokan.
 // `kena(x, z)` bila ada: titik yang terhalang benda diam digeser halus ke tengah jalan; r.buntu mencatat lajur yang tetap terhalang.
 export function lajur(r, arah, tepi = 0, kena = null) {
@@ -65,7 +77,7 @@ const arahUjung = (q, akhir) => { const [a, b] = akhir ? [q.at(-2), q.at(-1)] : 
 // Ruas berikutnya di ujung [n, arah]. Berbalik arah hanya di jalan buntu.
 export function lanjut(J, [n, arah], acak = Math.random) {
   const r = J.ruas[n], u = arahUjung(lajur(r, arah), true);
-  const pilihan = J.simpul.get(arah > 0 ? r.b : r.a).filter(([m]) => m !== n).map(([m, a]) => { const v = arahUjung(lajur(J.ruas[m], a), false); return [m, a, Math.max(0, u[0] * v[0] + u[1] * v[1] + 0.6) * J.ruas[m].w]; }).filter((p) => p[2] > 0);
+  const pilihan = J.simpul.get(arah > 0 ? r.b : r.a).filter(([m, a]) => m !== n && bolehJalan(J, [n, arah], m, a)).map(([m, a]) => { const v = arahUjung(lajur(J.ruas[m], a), false); return [m, a, Math.max(0, u[0] * v[0] + u[1] * v[1] + 0.6) * J.ruas[m].w]; }).filter((p) => p[2] > 0);
   if (!pilihan.length) return [n, -arah];
   let t = acak() * pilihan.reduce((a, p) => a + p[2], 0);
   for (const p of pilihan) if ((t -= p[2]) <= 0) return [p[0], p[1]];

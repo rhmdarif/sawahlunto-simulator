@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#2b2927">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath fill=%27%238f2a22%27 d=%27M2 7 8 1l6 6v8H2z%27/%3E%3C/svg%3E">
 <title>Jelajah Sawahlunto</title>
-<meta name="claude:search" content="Prototipe wisata sejarah virtual 3D kota tua Sawahlunto. Pemain berjalan di kota tambang kolonial, masuk ke Museum Goedang Ransoem, dan membaca 16 papan informasi beserta sumbernya. Kamera orang pertama dan orang ketiga, untuk desktop dan HP. Virtual tour, walking simulator, Three.js.">
+<meta name="claude:search" content="Prototipe wisata sejarah virtual 3D kota tua Sawahlunto. Pemain berjalan di kota tambang kolonial, masuk ke Museum Goedang Ransoem, dan membaca 30 papan informasi beserta sumbernya. Kamera orang pertama dan orang ketiga, untuk desktop dan HP. Virtual tour, walking simulator, Three.js.">
 </head>
 <body>
 <canvas id="gl" aria-label="Kota tua Sawahlunto dalam 3D"></canvas>
@@ -14,7 +14,7 @@
 <section id="mulai" class="mulai">
   <div class="mulai-isi">
     <h1>Jelajah Sawahlunto</h1>
-    <p>Berjalanlah di kota tambang peninggalan Hindia Belanda, masuk ke dapur umum tahun 1918, dan baca kisahnya di 16 papan informasi.</p>
+    <p>Berjalanlah di kota tambang peninggalan Hindia Belanda, masuk ke dapur umum tahun 1918, dan baca kisahnya di 30 papan informasi.</p>
     <button id="btn-mulai" class="utama" disabled>Menyiapkan kota…</button>
     <p class="cara" id="cara"></p>
     <p class="kecil">Prototipe skala 1:1. Letak jalan, sungai, rel, dan bangunan mengikuti OpenStreetMap, konturnya dari data ketinggian. Tinggi dan tampak rumah biasa adalah perkiraan.</p>
@@ -32,16 +32,34 @@
       <button id="btn-peta">Peta <span id="hitung"></span></button>
     </div>
   </div>
+  <p id="rambu" role="status" hidden>Dilarang masuk. Belok kiri ke arah gereja.</p>
   <p id="sapa" hidden></p>
   <button id="btn-baca" class="utama" hidden></button>
   <div id="stik" aria-hidden="true"><i></i></div>
 </div>
+
+<section id="film" aria-label="Film sejarah kereta Mak Itam" hidden>
+  <div id="film-layar" hidden></div>
+  <div class="film-atas"><p id="film-bab"></p><button id="film-turun">Turun</button></div>
+  <div class="film-bawah">
+    <p id="film-teks" aria-live="polite"></p>
+    <div class="film-garis"><i id="film-isi"></i></div>
+    <div class="film-tombol">
+      <button id="film-mundur" aria-label="Bab sebelumnya">‹</button>
+      <button id="film-putar" class="utama">Jeda</button>
+      <button id="film-maju" aria-label="Bab berikutnya">›</button>
+      <button id="film-suara">Suara</button>
+      <button id="film-penuh" aria-pressed="false">Layar penuh</button>
+    </div>
+  </div>
+</section>
 
 <aside id="panel" role="dialog" aria-labelledby="p-judul" hidden>
   <button class="tutup" data-tutup>Tutup</button>
   <h2 id="p-judul"></h2>
   <p id="p-masa"></p>
   <div id="p-isi"></div>
+  <button id="btn-naik" class="utama" hidden>Naik kereta dan putar film</button>
   <div id="p-beda"></div>
   <h3>Sumber</h3>
   <ul id="p-sumber"></ul>

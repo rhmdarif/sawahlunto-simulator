@@ -23,6 +23,10 @@ const S = {
   gluckTravel: ['Indonesia.travel: Sawahlunto', 'https://www.indonesia.travel/en/destination/area/sawahlunto'],
   gluckFoto: ['Foto KITLV 179170, sekitar 1935', 'https://commons.wikimedia.org/wiki/File:Soci%C3%ABteit_Gluck_Auf_te_Sawahloento,_KITLV_179170.tiff'],
   siloCnn: ['CNN Indonesia: Pasar Silo (2018)', 'https://www.cnnindonesia.com/gaya-hidup/20181022162420-269-340448/genpi-sawahlunto-luncurkan-pasar-silo'],
+  yasmen: ['Yasmen Chaniago: Bangunan-bangunan Tua di Sawahlunto (2010)', 'http://www.yasmenchaniago.com/2010/02/gedung-gedung-tua-di-sawahlunto.html'],
+  gsvTambang: ['Google Street View, Februari 2025', 'https://www.google.com/maps/@-0.682154,100.7783284,3a,90y,320h,90t/data=!3m1!1e1'],
+  infoPublik: ['InfoPublik: Peresmian 3 museum kebudayaan', 'https://infopublik.id/read/208925/resmikan-3-museum-kebudayaan-ketua-dprd-sumbar-apresiasi-kota-sawahlunto-.html'],
+  trail: ['Blog Agar Aku Tidak Lupa: Sawahlunto Heritage Trail (2020)', 'http://agarakutidaklupa.blogspot.com/2020/05/sumatera-barat-2020-day-01-part-05.html'],
 };
 
 // x/z: letak papan (meter, sama dengan tempat.js). rot: arah hadap papan. 0 = selatan.
@@ -38,7 +42,7 @@ export const POINTS = [
   {
     id: 'makitam', x: -67.4, z: 139.8, rot: 1.37, judul: 'Mak Itam, lokomotif E1060', masa: 'Lokomotif uap bergigi',
     isi: ['“Mak Itam” berarti paman hitam dalam bahasa Minangkabau. Julukan ini datang dari badan lokomotif yang hitam dan asapnya yang pekat. Kelas E10 dibuat untuk rel bergigi di jalur pegunungan Sawahlunto–Padang.',
-      'E1060 dibawa ke museum Ambarawa pada 1988 dan kembali ke Sawahlunto pada Desember 2007. Setelah sempat berhenti, kereta ini dijalankan lagi pada Desember 2022 untuk rute Sawahlunto–Muaro Kalaban.'],
+      'E1060 dibawa ke museum Ambarawa pada 1988 dan kembali ke Sawahlunto pada Desember 2007. Setelah sempat berhenti, kereta ini dijalankan lagi pada Desember 2022 untuk rute Sawahlunto–Muaro Kalaban. Naiklah ke gerbong di belakang lokomotif untuk menonton film sejarahnya.'],
     sumber: [S.e10, S.cnnMakItam, S.detik],
   },
   {
@@ -65,8 +69,8 @@ export const POINTS = [
   {
     id: 'kantor', x: -33, z: -213, rot: -0.6, judul: 'Kantor pusat tambang Ombilin', masa: 'Dibangun 1916',
     isi: ['Gedung bermenara ini dulu bernama Hoofdkantoor van de Steenkolenmijn Ombilin. Dari sini administrasi tambang dijalankan. Letaknya dekat lubang tambang dan jalan utama agar pekerjaan mudah diatur.',
-      'Denah aslinya sekitar 65 × 50 meter, berlantai dua, dari bata dan batu, dengan atap limas. Kini dipakai PT Bukit Asam.'],
-    sumber: [S.amril, S.kota],
+      'Denah aslinya sekitar 65 × 50 meter, berlantai dua, dari bata dan batu, dengan atap limas. Setelah lama dipakai PT Bukit Asam, gedung ini diubah menjadi Saka Ombilin Heritage Hotel, yang mulai beroperasi pada April 2026.'],
+    sumber: [S.amril, S.kota, ['Pikiran Rakyat: Dari Kantor Tambang ke Hotel Mewah (2026)', 'https://www.pikiran-rakyat.com/gaya-hidup/pr-0110148711/dari-kantor-tambang-ke-hotel-mewah-ambisi-bukit-asam-angkat-pariwisata-sawahlunto?page=all']],
   },
   {
     id: 'gluckauf', x: -68, z: -97.5, rot: 2.85, judul: 'Societeit Glück Auf', masa: 'Dibangun 1910',
@@ -133,6 +137,100 @@ export const POINTS = [
     isi: ['1868: de Greve menemukan batu bara. 1892: tambang terbuka mulai bekerja. 1894: rel kereta mencapai Sawahlunto. 1898: Lubang Soegar digali.',
       '1916: kantor pusat tambang berdiri. 1918: dapur umum dibangun. 2005: Goedang Ransoem dibuka sebagai museum. 2019: UNESCO menetapkan Warisan Tambang Batubara Ombilin sebagai Warisan Dunia.'],
     sumber: [S.tambang, S.kota, S.amril, S.syafrini, S.unesco],
+  },
+  {
+    id: 'segitiga', x: -62, z: -160, rot: -0.22, judul: 'Lapangan Segitiga', masa: 'Alun-alun kota',
+    isi: ['Taman berbentuk segitiga ini berada di depan bekas kantor pusat tambang dan menjadi alun-alun Sawahlunto. Siang maupun malam, warga datang untuk duduk, bermain, dan membeli jajanan.',
+      'Dari sini Anda bisa berjalan kaki ke Museum Tambang Batubara Ombilin, tiga museum budaya, dan Taman Silo.'],
+    sumber: [['Kompas.com: 14 Tempat Wisata Andalan Sawahlunto (2019)', 'https://travel.kompas.com/read/2019/06/27/140800927/14-tempat-wisata-andalan-sawahlunto?page=all'], S.yasmen],
+  },
+  {
+    id: 'museumtambang', x: -23.5, z: -192, rot: -1.87, judul: 'Museum Tambang Batubara Ombilin', masa: 'Museum milik PT Bukit Asam',
+    isi: ['Museum ini menyimpan peralatan tambang, arsip, pakaian penambang, kendaraan pengangkut batu bara, dan foto-foto lama. Gerbangnya dibuat menyerupai terowongan tambang.',
+      'Gedungnya sendiri bangunan lama milik perusahaan tambang dan pernah menjadi tempat tinggal pejabatnya.'],
+    beda: 'Tanggal peresmiannya 14 Juni, tetapi tahunnya berbeda: 2014 menurut National Geographic Indonesia, 2016 menurut PTBA. Bentuk gerbang mengikuti Google Street View Februari 2025.',
+    sumber: [['National Geographic Indonesia: Museum Ombilin (2014)', 'https://nationalgeographic.grid.id/read/13291952/museum-ombilin-rekam-jejak-tambang-sawahlunto'], ['PTBA: Mengenang Tambang Batu Bara di Sawahlunto', 'https://www.ptba.co.id/berita/kenangan/mengenang-tambang-batu-bara-di-sawahlunto-445'], S.gsvTambang],
+  },
+  {
+    id: 'musik', x: -89.5, z: -173.5, rot: 1.62, judul: 'Museum Alat Musik', masa: 'Satu dari tiga museum budaya',
+    isi: ['Museum ini diresmikan bersama Museum Tari serta Museum Lukisan dan Etnografi Kayu. Ketiganya menempati bangunan peninggalan tambang dari masa kolonial.',
+      'Koleksinya alat-alat musik. Gendang di dekat papan ini hanya penanda, bukan salinan koleksi.'],
+    beda: 'Sumber hanya menulis “Jumat (23/6)” untuk hari peresmian, yang cocok dengan tahun 2017.',
+    sumber: [S.infoPublik],
+  },
+  {
+    id: 'tari', x: -110, z: -209, rot: -3.06, judul: 'Museum Tari', masa: 'Satu dari tiga museum budaya',
+    isi: ['Museum Tari menempati bekas bangunan tambang tidak jauh dari Lapangan Segitiga. Museum ini dibuka sebagai bagian dari upaya kota mengubah rumah-rumah tambang lama menjadi ruang budaya.',
+      'Dua payung tari di dekat papan ini hanya penanda, bukan salinan koleksi.'],
+    sumber: [S.infoPublik],
+  },
+  {
+    id: 'lukisan', x: -109.5, z: -271.5, rot: -1.08, judul: 'Museum Lukisan dan Etno Kayu', masa: 'Satu dari tiga museum budaya',
+    isi: ['Museum ini memamerkan lukisan dan karya etnografi dari kayu. Seperti dua museum budaya lainnya, bangunannya peninggalan perusahaan tambang.',
+      'Lukisan di kuda-kuda dekat papan ini gambar rekaan, bukan salinan koleksi.'],
+    sumber: [S.infoPublik],
+  },
+  {
+    id: 'peksinkek', x: -24.5, z: 54, rot: 1.9, judul: 'Rumah Pek Sin Kek', masa: 'Awal abad ke-20',
+    isi: ['Pek Sin Kek adalah pedagang Tionghoa yang sukses di Sawahlunto. Rumahnya dipakai sebagai tempat usaha sekaligus tempat tinggal. Bangunan ini juga pernah menjadi gedung teater, tempat perhimpunan masyarakat Melayu, dan pabrik es.',
+      'Rumahnya dipugar pada 2005–2006 dan termasuk benda cagar budaya. Muka bangunannya mudah dikenali dari tiga lengkung serambi dan lis merahnya.'],
+    beda: 'Tahun pembangunannya ditulis 1906 atau 1916. Muka bangunan di sini mengikuti Google Street View Februari 2025; bagian dalamnya tidak dibuat.',
+    sumber: [S.yasmen, ['Cakaplah: Sawahlunto perkenalkan objek wisata (2022)', 'https://www.cakaplah.com/artikel/serantau/11157/2022/11/23/sawahlunto-perkenalkan-objek-wisata-warisan-dunia-ke-warga-pekanbaru'], S.trail, S.gsvTambang],
+  },
+  {
+    id: 'komidi', x: 13, z: 167, rot: 2.51, judul: 'Roemah Komidi', masa: 'Dibangun 1917, kini Pegadaian',
+    isi: ['Gedung ini dibangun Sian Seng Wong A Lan sebagai tempat hiburan bagi pekerja tambang. Pertunjukannya antara lain komedi stambul, yang namanya berasal dari kata Istanbul.',
+      'Ornamennya bercorak Tionghoa, berbeda dari bangunan kolonial di sekitarnya. Kini gedungnya menjadi kantor Pegadaian.'],
+    beda: 'Muka bangunan mengikuti Google Street View Februari 2025.',
+    sumber: [['Wikipedia: Rumah Komedi Sawahlunto', 'https://id.wikipedia.org/wiki/Rumah_Komedi_Sawahlunto'], S.gsvTambang],
+  },
+  {
+    id: 'hotelombilin', x: -46, z: -55, rot: -2.25, judul: 'Hotel Ombilin', masa: 'Penginapan sejak 1918',
+    isi: ['Hotel ini mula-mula melayani petinggi perusahaan tambang dan pejabat Hindia Belanda. Pada 1945–1949 gedungnya menjadi asrama tentara Belanda, lalu pada 1970-an kantor Polisi Militer.',
+      'Setelah itu gedungnya kembali menjadi hotel. Dinding segitiga tinggi dengan lis merah tua menjadi cirinya.'],
+    beda: 'Wikipedia menulis gedungnya sudah ada sejak 1888. Papan di hotel yang dikutip pengunjung menyebut 1918.',
+    sumber: [['Wikipedia: Khas Ombilin Sawahlunto', 'https://id.wikipedia.org/wiki/Khas_Ombilin_Sawahlunto'], ['Blog djangki: Hotel Ombilin Heritage (2012)', 'https://djangki.wordpress.com/2012/12/30/sawahlunto-1-hotel-ombilin-heritage/'], S.gsvTambang],
+  },
+  {
+    id: 'santalucia', x: 28, z: 11, rot: 2.59, judul: 'Sekolah Santa Lucia', masa: 'Dibangun 1920',
+    isi: ['Sekolah ini didirikan orang Belanda yang bekerja di tambang, untuk anak-anak mereka dan anak pekerja tambang. Gereja Santa Barbara dan tempat tinggal biarawati didirikan pada waktu yang sama.',
+      'Bangunannya masih dipakai sebagai sekolah. Gerbang lengkung dengan jeruji biru ada di sisi Jalan Yos Sudarso.'],
+    beda: 'Satu blog menyebut gedungnya sudah dipakai sebagai sekolah Eropa sejak 1882.',
+    sumber: [['Aroeng Binang: Sekolah Santa Lucia Sawahlunto', 'https://aroeng-binang.blogspot.com/2018/02/sekolah-santa-lucia-sawahlunto.html'], ['Data Tempo: Gereja St. Barbara dan Sekolah St. Lucia (2012)', 'https://data.tempo.co/foto/detail/P2811201200125/gereja-katolik-st-barbara-sekolah-st-lucia-di-sawahlunto'], S.trail, S.gsvTambang],
+  },
+  {
+    id: 'lapangan', x: 66, z: -34, rot: -2.36, judul: 'Lapangan Ombilin', masa: 'Lapangan olahraga di tengah kota',
+    isi: ['Lapangan ini berada tidak jauh dari Gereja Santa Barbara dan Sekolah Santa Lucia. Warga memakainya untuk sepak bola, joging, dan bermain layang-layang.',
+      'Tribun beratap merah di sisi barat menghadap ke lapangan, dengan perbukitan di belakangnya.'],
+    beda: 'Bentuk tribun mengikuti Google Street View Februari 2025. Kami belum menemukan sumber untuk tahun pembuatan lapangannya.',
+    sumber: [['TelusuRI: Nostalgia di Kota Warisan Dunia (2022)', 'https://telusuri.id/nostalgia-di-kota-warisan-dunia-sawahlunto/'], S.gsvTambang],
+  },
+  {
+    id: 'infobox', x: 166, z: -242.5, rot: -0.34, judul: 'Galeri Info Box', masa: 'Bagian dari Museum Situs Lubang Tambang',
+    isi: ['Galeri ini adalah pusat informasi sejarah tambang batu bara dan menjadi satu museum dengan Lubang Tambang Mbah Soero. Di dalamnya ada foto lama dan panel tentang sejarah lubang tambang.',
+      'Sebelum turun ke terowongan, pengunjung lebih dulu memakai helm dan sepatu bot di sini.'],
+    sumber: [['Indonesia.travel: Museum Situs Lubang Tambang Mbah Soero', 'https://www.indonesia.travel/id-id/destination/sumatra/west-sumatra/museum-situs-lubang-tambang-mbah-soero/'], ['The Jakarta Post: Booms and busts in Sawahlunto (2014)', 'https://www.thejakartapost.com/news/2014/08/06/booms-and-busts-sawahlunto']],
+  },
+  {
+    id: 'yamin', x: 83.5, z: 429.5, rot: 2.36, judul: 'Tugu M. Yamin', masa: 'Mengenang putra Talawi',
+    isi: ['Mohammad Yamin lahir di Talawi, Sawahlunto, pada 24 Agustus 1903. Ia menyusun rumusan Sumpah Pemuda yang dibacakan dalam Kongres Pemuda II pada 1928.',
+      'Yamin wafat di Jakarta pada 17 Oktober 1962 dan mendapat gelar Pahlawan Nasional pada 1973.'],
+    beda: 'Tugu aslinya berdiri di bundaran tengah jalan. Di sini tugunya digeser beberapa meter ke tepi supaya kendaraan bisa lewat.',
+    sumber: [['Wikipedia: Mohammad Yamin', 'https://id.wikipedia.org/wiki/Mohammad_Yamin'], S.trail, S.gsvTambang],
+  },
+  {
+    id: 'koncek', x: 107, z: 394.5, rot: 2.19, judul: 'Taman Koncek', masa: 'Taman kecil di Jalan Proklamasi',
+    isi: ['Koncek berarti katak. Taman kecil di tikungan jalan masuk kota ini punya tulisan warna-warni, tanaman hias, dan patung bulat berwarna cerah.',
+      'Tugu M. Yamin berada di dekatnya.'],
+    beda: 'Bentuk taman disederhanakan dari Google Street View Februari 2025.',
+    sumber: [S.trail, S.gsvTambang],
+  },
+  {
+    id: 'resto', x: -76, z: 110.5, rot: 1.79, judul: 'Kereta Resto Mak Itam', masa: 'Tempat makan di gerbong lama',
+    isi: ['Di samping Museum Kereta Api, gerbong penumpang lama dipakai sebagai tempat makan. Namanya diambil dari lokomotif uap Mak Itam.',
+      'Tempat ini biasanya ramai sore sampai malam, dan pada akhir pekan ada musik langsung.'],
+    beda: 'Suasana dan waktu buka berasal dari ulasan pengunjung di Google Maps dan bisa berubah.',
+    sumber: [S.trail, ['Google Maps: Kereta Resto Mak Itam', 'https://www.google.com/maps/search/?api=1&query=Kereta+Resto+Mak+Itam+Sawahlunto']],
   },
 ];
 

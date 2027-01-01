@@ -5,6 +5,9 @@ import { POINTS, LINIMASA } from './content.js';
 import { TEMPAT } from './tempat.js';
 import { kawasan, masjid, stasiun, gluckauf } from './kawasan.js';
 import { bangunKota, tinggi, tree } from './kota.js';
+import { wisataBaru } from './wisata.js';
+import { gerbongMakItam } from './kereta.js';
+import { rambuJalan } from './rambu.js';
 
 export const BOUNDS = { x0: -345, x1: 460, z0: -430, z1: 550 };
 const E = Math.PI / 2, W = -Math.PI / 2, N = Math.PI;
@@ -21,7 +24,7 @@ const lancet = (w, h) => {
   return s;
 };
 
-export function buildWorld(scene, sentuh) {
+export function buildWorld(scene, sentuh, pemain) {
   const b = new Builder();
   const di = (nama, fn) => { const t = TEMPAT[nama]; b.at(t.x, t.z, t.rot, fn, tinggi(t.x, t.z), t.sx, t.sz); };
   const put = (mesh, x, y, z, ry = 0, rx = 0) => { // tulisan, di ruang lokal bangunan
@@ -173,6 +176,7 @@ export function buildWorld(scene, sentuh) {
   const flags = [];
   const flagGeo = new THREE.OctahedronGeometry(0.13).scale(1, 1.5, 1);
   const flagMat = new THREE.MeshBasicMaterial({ color: '#d9a12b' });
+  wisataBaru(b, put); gerbongMakItam(b, put, scene, sentuh, pemain); rambuJalan(b, put);
   for (const p of POINTS) {
     b.at(p.x, p.z, p.rot, () => {
       for (const s of [-0.4, 0.4]) b.box(M.iron, 0.07, 0.95, 0.07, s, 0, 0);

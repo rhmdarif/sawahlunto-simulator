@@ -6,6 +6,7 @@ import P from './peta-data.js';
 import { M } from './materials.js';
 import { tinggi, tree, palm, diJalan, diAspal, jarakSungai, kulit, hampar, pasang } from './kota.js';
 import { diRuas } from './ruas.js';
+import { lintasan } from './lintasan.js';
 
 const LAPANGAN = [[65, -57], [134, -61], [136, 44], [67, 44]];
 const dalam = (q, x, z) => q.reduce((d, [ax, az], i) => { const [cx, cz] = q[(i + 1) % q.length]; return (cz > z) !== (az > z) && x < ((ax - cx) * (z - cz)) / (az - cz) + cx ? !d : d; }, false);
@@ -68,22 +69,19 @@ export function kotaTua(b, jalan) {
   for (const { w, p, gaya, no, id: n } of J) {
     if (gaya === 1 || w < 3) continue;
     const gang = w === 3 && p.some(([x, z]) => x > 30 && x < 220 && z < -55);
-    for (let i = 1; i < p.length; i++) {
-      const [ax, az] = p[i - 1], [cx, cz] = p[i], l = Math.hypot(cx - ax, cz - az); if (l < 0.5) continue;
-      const ux = (cx - ax) / l, uz = (cz - az) / l, Q = (s, o) => [ax + ux * s - uz * o, az + uz * s + ux * o];
-      if (gang) { for (let s = 0, k = i * 3; s < l; s += 0.95, k++) for (const t of [-1, 1]) { const u = Q(s, t * 1.12), v = Q(Math.min(l, s + 0.88), t * 1.12); strip([M.ubinMerah, M.ubinBiru, M.ubinKuning, M.ubinHijau][(k + (t > 0 ? 2 : 0) + (k >> 2)) % 4], ...u, ...v, 0.62, 0.17); }
-        for (let s = 0; s < l; s += 2.6) strip(M.trotoar, ...Q(s, 0), ...Q(Math.min(l, s + 2.6), 0), 1.5, 0.16); continue; }
-      if (w < 5) continue;
-      if (w >= 5.5 && gaya !== 3) for (let s = 0; s < l; s += 2.6) for (const t of [-1, 1]) { const e = Math.min(l, s + 2.6), m = Q((s + e) / 2, t * (w / 2 - 0.3)); if (!diAspal(...m, no, -0.1) && jarakSungai(...m) > 5) strip(M.marka, ...Q(s, t * (w / 2 - 0.3)), ...Q(e, t * (w / 2 - 0.3)), 0.12, 0.17); }
-      if (w >= 7 && gaya === 2) for (let s = 1; s < l - 3; s += 6) if (!diAspal(...Q(s, 0), no, 0.5)) strip(M.marka, ...Q(s, 0), ...Q(s + 2.4, 0), 0.12, 0.17);
-      if (gaya !== 2 && gaya !== 4) continue;
-      const warna = gaya === 4 ? [M.kuning, M.railCar, M.concrete, M.rose, M.hijauPudar, M.concrete] : [M.black, M.brickWhite], g = 1.1; // kanstin
-      for (let s = 0, k = 0; s < l; s += g, k++) for (const t of [-1, 1]) {
-        const e = Math.min(l, s + g), o0 = t * (w / 2 + 0.02), o1 = t * (w / 2 + 0.24), m = Q((s + e) / 2, t * (w / 2 + 0.3)); if (diAspal(...m, no, 0.5) || jarakSungai(...m) < 5.2) continue;
-        const a = Q(s, o0), c = Q(e, o0), a1 = Q(s, o1), c1 = Q(e, o1), Y = (q, h) => [q[0], tinggi(...q) + h, q[1]], mat = warna[k % warna.length], uv = [[0, 0], [1, 0], [1, 0.3], [0, 0.3]];
-        b.segi(mat, t > 0 ? [Y(c, 0.05), Y(a, 0.05), Y(a, 0.27), Y(c, 0.27)] : [Y(a, 0.05), Y(c, 0.05), Y(c, 0.27), Y(a, 0.27)], [uz * t, 0, -ux * t], uv);
-        b.segi(mat, t > 0 ? [Y(a, 0.27), Y(a1, 0.27), Y(c1, 0.27), Y(c, 0.27)] : [Y(c, 0.27), Y(c1, 0.27), Y(a1, 0.27), Y(a, 0.27)], [0, 1, 0], uv);
-      }
+    const { f: l, h: Q, d: arah } = lintasan(p.flat());
+    if (gang) { for (let s = 0, k = 0; s < l; s += 0.95, k++) for (const t of [-1, 1]) { const u = Q(s, t * 1.12), v = Q(Math.min(l, s + 0.88), t * 1.12); strip([M.ubinMerah, M.ubinBiru, M.ubinKuning, M.ubinHijau][(k + (t > 0 ? 2 : 0) + (k >> 2)) % 4], ...u, ...v, 0.62, 0.17); }
+      for (let s = 0; s < l; s += 2.6) strip(M.trotoar, ...Q(s, 0), ...Q(Math.min(l, s + 2.6), 0), 1.5, 0.16); continue; }
+    if (w < 5) continue;
+    if (w >= 5.5 && gaya !== 3) for (let s = 0; s < l; s += 1.3) for (const t of [-1, 1]) { const e = Math.min(l, s + 1.3), m = Q((s + e) / 2, t * (w / 2 - 0.3)); if (!diAspal(...m, no, 0.15) && jarakSungai(...m) > 5) strip(M.marka, ...Q(s, t * (w / 2 - 0.3)), ...Q(e, t * (w / 2 - 0.3)), 0.12, 0.17); }
+    if (w >= 7 && gaya === 2) for (let s = 1; s < l - 3; s += 6) if (!diAspal(...Q(s, 0), no, 0.5)) strip(M.marka, ...Q(s, 0), ...Q(s + 2.4, 0), 0.12, 0.17);
+    if (gaya !== 2 && gaya !== 4) continue;
+    const warna = gaya === 4 ? [M.kuning, M.railCar, M.concrete, M.rose, M.hijauPudar, M.concrete] : [M.black, M.brickWhite], g = 1.1; // kanstin
+    for (let s = 0, k = 0; s < l; s += g, k++) for (const t of [-1, 1]) {
+      const e = Math.min(l, s + g), o0 = t * (w / 2 + 0.02), o1 = t * (w / 2 + 0.24), m = Q((s + e) / 2, t * (w / 2 + 0.3)); if (diAspal(...m, no, 0.5) || jarakSungai(...m) < 5.2) continue;
+      const [ux, uz] = arah((s + e) / 2), a = Q(s, o0), c = Q(e, o0), a1 = Q(s, o1), c1 = Q(e, o1), Y = (q, h) => [q[0], tinggi(...q) + h, q[1]], mat = warna[k % warna.length], uv = [[0, 0], [1, 0], [1, 0.3], [0, 0.3]];
+      b.segi(mat, t > 0 ? [Y(c, 0.05), Y(a, 0.05), Y(a, 0.27), Y(c, 0.27)] : [Y(a, 0.05), Y(c, 0.05), Y(c, 0.27), Y(a, 0.27)], [uz * t, 0, -ux * t], uv);
+      b.segi(mat, t > 0 ? [Y(a, 0.27), Y(a1, 0.27), Y(c1, 0.27), Y(c, 0.27)] : [Y(c, 0.27), Y(c1, 0.27), Y(a1, 0.27), Y(a, 0.27)], [0, 1, 0], uv);
     }
   }
 
@@ -120,6 +118,7 @@ export function kotaTua(b, jalan) {
   hampar(b, M.road, [[62, 291], [72, 291], [76, 301], [70, 304], [63, 300]], 0.125); // simpang Jl. A. Yani, Yos Sudarso, Proklamasi
 
   // ---------- pagar ----------
+  const diLuarGerbang = (x, z, r) => Math.hypot(x + 17.6, z + 197.6) > r; // gerbang Museum Tambang di wisata.js
   const pagarHitam = (pts, o, syarat) => sepanjang(b, pts, o, 2.6, (x, z, i, l) => { // tembok rendah putih, jeruji dan pilar hitam
     b.box(M.white, l, 0.75, 0.25, 0, -0.2, 0); b.box(M.black, l, 0.1, 0.34, 0, 0.52, 0); b.box(M.black, l, 0.05, 0.05, 0, 1.15, 0); for (let k = -1.1; k < 1.2; k += 0.31) b.box(M.black, 0.045, 0.75, 0.045, k, 0.6, 0);
     if (i % 2) { b.box(M.black, 0.5, 1.5, 0.45, -1.3, -0.2, 0); b.box(M.brickWhite, 0.62, 0.12, 0.57, -1.3, 1.3, 0); } b.solid(l, 0.35);
@@ -130,10 +129,10 @@ export function kotaTua(b, jalan) {
   }, (x, z) => !b.kena(x, z, 0.3) && !diJalan(x, z, 0) && syarat(x, z));
   const manan = id(625690221)[0].p, prok = id(625690224)[0].p, yos = id(625690213)[0].p, hakim = id(625690222)[0].p, turun = id(818440894)[0].p, timurDuri = id(625690250)[0].p;
   pagarHitam(manan, 5.9, (x, z) => z < -145 && z > -310); pagarHitam(manan, -5.9, (x, z) => z < -262);
-  pagarHitam(timurDuri, 4.4, (x, z) => x > 325 && x < 405); pagarHitam(id(625690226)[0].p, -4.4, (x, z) => z < -160); pagarHitam(yos, -4.4, (x, z) => x < -2);
+  pagarHitam(timurDuri, 4.4, (x, z) => x > 325 && x < 405); pagarHitam(id(625690226)[0].p, -4.4, (x, z) => z < -160 && diLuarGerbang(x, z, 4.2)); pagarHitam(yos, -4.4, (x, z) => x < -2);
   balustrade(prok, 4.4, (x, z) => z > 312); balustrade(yos, -4.6, (x, z) => z > 188 && z < 285);
   // Semak jingga di balik pagar hotel dan rumah dinas
-  sepanjang(b, id(625690226)[0].p, -6, 2.3, (x, z, i) => { b.add(i % 4 ? M.semakJingga : M.leafDark, new THREE.IcosahedronGeometry(0.75 + (i % 3) * 0.15, 1), 0, 0.7, 0); b.round(0.6); }, (x, z) => bebas(0.8)(x, z) && z < -165);
+  sepanjang(b, id(625690226)[0].p, -6, 2.3, (x, z, i) => { b.add(i % 4 ? M.semakJingga : M.leafDark, new THREE.IcosahedronGeometry(0.75 + (i % 3) * 0.15, 1), 0, 0.7, 0); b.round(0.6); }, (x, z) => bebas(0.8)(x, z) && z < -165 && diLuarGerbang(x, z, 4));
 
   // ---------- Jl. Proklamasi: tembok batu hitam, lereng rumput, deret palem raja ----------
   sepanjang(b, prok, -4.6, 2.6, (x, z, i, l) => { const s = z < 385; b.box(s ? M.batuHitam : M.brickWhite, l, s ? 2 : 1, 0.5, 0, -0.3, 0); b.box(s ? M.jingga : i % 2 ? M.black : M.rose, l, 0.22, 0.6, 0, s ? 1.7 : 0.7, 0); b.solid(l, 0.55); }, (x, z) => z > 318 && !diJalan(x, z, 0.05) && !b.kena(x, z, 0.4));

@@ -13,7 +13,9 @@ import { POINTS } from './content.js';
 import { KENDARAAN } from './kendaraan.js';
 import { buatTokoh, buatPenjaga } from './tokoh.js';
 import { buatKeramaian } from './keramaian.js';
-import { mulaiSuara, setSuara, suasana, langkah, sirene, bunyiKendaraan, bunyiLalu, klakson } from './audio.js';
+import { kereta } from './kereta.js';
+import { ingatRambu } from './rambu.js';
+import { mulaiSuara, setSuara, suaraNyala, suasana, langkah, sirene, bunyiKendaraan, bunyiLalu, klakson } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
 const sentuh = matchMedia('(pointer: coarse)').matches;
@@ -45,7 +47,7 @@ renderer.shadowMap.enabled = true;
 
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog('#cfd2c6', 160, 1150);
-const camera = new THREE.PerspectiveCamera(68, 1, 0.12, 2200);
+const camera = new THREE.PerspectiveCamera(68, 1, 0.12, 2600);
 camera.rotation.order = 'YXZ';
 
 scene.add(new THREE.HemisphereLight('#dfe9f2', '#a08e6c', 2.0));
@@ -111,6 +113,8 @@ function gerak(dx, dz) {
 }
 
 function buka(id) {
+  if (id === 'kereta') return kereta.naik();
+  $('btn-naik').hidden = id !== 'makitam' && id !== 'stasiun';
   const p = POINTS.find((q) => q.id === id);
   dibaca.add(id);
   $('p-judul').textContent = p.judul; $('p-masa').textContent = p.masa;
@@ -130,7 +134,8 @@ function tampil(mode) {
   main.mode = mode;
   kendara.laju = 0; tombol.clear(); stik.id = null; stik.x = stik.y = 0;
   $('panel').hidden = mode !== 'panel'; $('peta').hidden = mode !== 'peta'; $('mulai').hidden = mode !== 'mulai';
-  $('hud').hidden = mode !== 'jalan';
+  $('hud').hidden = mode !== 'jalan'; $('film').hidden = mode !== 'kereta';
+  if (mode === 'kereta') $('film-suara').textContent = suaraNyala() ? 'Suara: nyala' : 'Suara: mati';
   if (mode === 'panel' || mode === 'peta') { fokusLama = document.activeElement; $(mode).querySelector('.tutup').focus({ preventScroll: true }); }
   else fokusLama?.isConnected && fokusLama.blur();
 }
@@ -288,13 +293,14 @@ function bingkai(kini) {
   if (main.mode === 'mulai') {
     const t = tenang ? 0 : Math.sin(kini / 9000) * 0.12;
     camera.position.set(-31, tinggi(-31, -182) + 10, -182); camera.rotation.set(0.03, -0.12 + t, 0);
-  } else {
+  } else if (main.mode === 'kereta') kereta.kamera(dt);
+  else {
     camera.rotation.set(main.pitch, main.yaw, 0);
     if (main.orang === 3) kameraKetiga(dt);
     else camera.position.set(main.x, main.y + TINGGI + (tenang ? 0 : Math.sin(fase * 2) * 0.025), main.z);
   }
   if (main.mode !== 'mulai') gambarTokoh(dt);
-  tokoh.visible = main.mode !== 'mulai' && (main.orang === 3 ? jarakKamera > 0.75 : !!kendara.jenis);
+  tokoh.visible = main.mode !== 'mulai' && main.mode !== 'kereta' && (main.orang === 3 ? jarakKamera > 0.75 : !!kendara.jenis);
   bunyiKendaraan(main.mode === 'jalan' ? kendara.jenis : null, Math.abs(kendara.laju), kendara.gas, dt);
   ramai.jalan(dt, kini / 1000);
   sapaan();
@@ -405,13 +411,15 @@ function langkahPemain(dt) {
   dekat = null;
   let min = 3.4;
   for (const p of POINTS) { const d = Math.hypot(p.x - main.x, p.z - main.z); if (d < min && !!p.dalam === diDalam()) { min = d; dekat = p; } }
+  ingatRambu(1 / 60, main, kendara);
+  if (kereta.dekat() && !diDalam() && (!dekat || min > 1.6)) dekat = kereta;
   const area = namaTempat(main.x, main.z);
   $('btn-kendaraan').disabled = diDalam();
   const kunci = area + (dekat?.id || '');
   if (kunci !== terakhir) {
     terakhir = kunci; $('lokasi').textContent = area;
     $('btn-baca').hidden = !dekat;
-    if (dekat) $('btn-baca').textContent = `Baca: ${dekat.judul}${sentuh ? '' : ' (E)'}`;
+    if (dekat) $('btn-baca').textContent = `${dekat === kereta ? '' : 'Baca: '}${dekat.judul}${sentuh ? '' : ' (E)'}`;
   }
 }
 
@@ -425,7 +433,7 @@ async function siap() {
   // Tulisan di papan digambar ke kanvas, jadi huruf harus dimuat lebih dulu.
   await Promise.allSettled(['700 40px "Zilla Slab"', '500 40px "Zilla Slab"', '600 40px "Source Sans 3"'].map((f) => document.fonts.load(f)));
   await new Promise((r) => setTimeout(r, 30));
-  dunia = buildWorld(scene, sentuh); penjaga = buatPenjaga(scene);
+  dunia = buildWorld(scene, sentuh, { main, kendara, camera, tampil, gantiKendaraan, tenang }); penjaga = buatPenjaga(scene);
   ramai = buatKeramaian(scene, { dunia, penjaga, main, camera, kendara, sentuh, batas: BOUNDS, klakson, bunyiLalu, arah: () => arahTokoh });
   ukur(); hitung(); gambarPeta();
   renderer.shadowMap.autoUpdate = false;

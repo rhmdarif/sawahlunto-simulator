@@ -29,6 +29,22 @@ button:hover { background: #fff; }
 .tombol button:disabled { opacity: .55; cursor: not-allowed; }
 .sempit { display: none; }
 @media (max-width: 1280px) { .atas, .tombol { flex-wrap: wrap; } .tombol { flex-shrink: 1; } }
+/* Peringatan melawan arah, dan film di gerbong Mak Itam */
+#rambu { position: absolute; top: 42%; left: 50%; transform: translate(-50%); width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 10px 18px; border-radius: 4px; background: var(--genteng); color: #fffdf6; text-align: center; font: 600 18px/1.4 "Zilla Slab", serif; }
+#film { position: fixed; inset: 0; pointer-events: none; }
+#film.penuh { pointer-events: auto; background: #141211; }
+#film button { pointer-events: auto; }
+#film button:disabled { opacity: .45; cursor: default; }
+#film-layar { position: absolute; inset: 70px 0 190px; display: flex; justify-content: center; align-items: center; }
+#film-layar canvas { max-width: 100%; max-height: 100%; display: block; }
+.film-atas { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+#film-bab { margin: 0; padding: 9px 16px; border-radius: 4px; background: var(--arang); color: var(--kapur); font: 600 17px/1.4 "Zilla Slab", serif; }
+.film-bawah { position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); left: 16px; right: 16px; max-width: 760px; margin: 0 auto; }
+#film-teks { margin: 0 0 10px; padding: 10px 16px; border-radius: 4px; background: rgba(28,25,22,.88); color: var(--kapur); text-align: center; font-size: 18px; line-height: 1.4; }
+.film-garis { height: 6px; margin-bottom: 10px; border-radius: 3px; overflow: hidden; background: rgba(246,242,232,.4); }
+.film-garis i { display: block; width: 0; height: 100%; background: var(--kuningan); }
+.film-tombol { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#btn-naik { width: 100%; margin: 6px 0 4px; padding: 12px 20px; font-size: 18px; }
 #sapa { position: fixed; width: max-content; max-width: min(300px, 80vw); transform: translate(-50%, -100%); padding: 8px 14px; border-radius: 4px; background: var(--kapur); font-size: 16px; line-height: 1.35; pointer-events: none; }
 #btn-baca { position: fixed; left: 50%; bottom: max(40px, 8vh); transform: translateX(-50%); font-size: 19px; padding: 12px 24px; max-width: calc(100vw - 32px); }
 #stik { display: none; position: fixed; left: 26px; bottom: 34px; width: 124px; height: 124px; border-radius: 50%; border: 2px solid rgba(246,242,232,.75); background: rgba(43,41,39,.35); pointer-events: none; }

@@ -12,7 +12,7 @@ export const PELATARAN = {
 const PANGGUNG = { x: -37, z: -225.5, r: 7 };
 const S = TEMPAT.stasiun;
 const ark = (w, h) => { const s = new THREE.Shape(), r = w / 2; s.moveTo(-r, 0); s.lineTo(r, 0); s.lineTo(r, h - r); s.absarc(0, h - r, r, 0, Math.PI, false); s.lineTo(-r, 0); return s; };
-const dinding = (w, h, lubang) => { // dinding dengan lubang lengkung nyata
+export const dinding = (w, h, lubang) => { // dinding dengan lubang lengkung nyata
   const s = new THREE.Shape([[-w / 2, 0], [-w / 2, h], [w / 2, h], [w / 2, 0]].map(([x, y]) => new THREE.Vector2(x, y)));
   for (const [x, lw, lh] of lubang) s.holes.push(new THREE.Path(ark(lw, lh).getPoints(10).map((p) => new THREE.Vector2(p.x + x, p.y + 0.02))));
   return s;
