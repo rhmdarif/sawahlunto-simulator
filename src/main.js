@@ -209,6 +209,7 @@ function gambarPemain() {
 }
 function susul(kunci) {
   const o = bersama.daftar().find((p) => p.kunci === kunci); if (!o) return false;
+  bersama.turun();
   if (dalamDi(o.x, o.z)) gantiKendaraan(null);
   for (const d of [1.8, 2.6, 3.6, 5]) for (let k = 0; k < 8; k++) { // mulai dari belakangnya
     const a = o.yaw + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * (Math.PI / 4), x = o.x + Math.sin(a) * d, z = o.z + Math.cos(a) * d, y = pijak(x, z, o.y + 0.5);
@@ -238,6 +239,7 @@ function saatPemainBerubah(orang) {
   if (main.mode === 'peta') gambarPemain();
 }
 export function keTitik(id) {
+  bersama?.turun();
   const p = POINTS.find((q) => q.id === id);
   for (const d of [2.1, 1.7, 1.3, 2.8]) {
     const x = p.x + Math.sin(p.rot) * d, z = p.z + Math.cos(p.rot) * d;
@@ -266,6 +268,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyB') return gantiKendaraan();
   if (e.code === 'KeyC') return gantiArah();
   if (e.code === 'KeyH') return salam();
+  if (e.code === 'KeyG') return naikTurun();
   if (TOMBOL[e.code]) { tombol.add(TOMBOL[e.code]); e.preventDefault(); }
 });
 addEventListener('keyup', (e) => tombol.delete(TOMBOL[e.code]));
@@ -320,10 +323,42 @@ function gantiArah(ke = !main.kunci) {
   $('btn-arah').lastElementChild.textContent = ke ? 'otomatis' : 'bebas';
 }
 $('btn-arah').onclick = () => gantiArah();
+// ---------- membonceng motor pemain lain ----------
+function naikTurun() {
+  if (bersama.membonceng()) return turunMotor();
+  const c = bersama.calon(); if (!c || diDalam()) return;
+  bersama.bonceng(c.i); const p = bersama.pengemudi(); if (p) main.yaw = p.yaw; yawMotor = p?.yaw ?? null; stik.x = stik.y = 0;
+}
+let yawMotor = null;
+function turunMotor(pesan) {
+  const p = bersama.pengemudi();
+  if (!pesan && p && Math.abs(p.laju) > 4) return bersama.kabar('Tunggu sampai motornya pelan');
+  bersama.turun(); yawMotor = null; if (pesan) bersama.kabar(pesan);
+  const { x, y, z } = main, a0 = arahTokoh;
+  for (const d of [1, 1.5, 2.2, 3]) for (const k of [-1, 1, -2, 2, 3, 0]) { // ke kiri motor dulu, sisi trotoar
+    const a = a0 + k * (Math.PI / 2) * (Math.abs(k) === 2 ? 0.7 : 1), nx = x + Math.sin(a) * d, nz = z + Math.cos(a) * d, ny = pijak(nx, nz, y + 0.5);
+    if (Math.abs(ny - y) < 1 && bebas(nx, nz, y + 0.5)) { Object.assign(main, { x: nx, z: nz, y: ny }); return; }
+  }
+}
+// Pembonceng mengikuti motor; kamera ikut berputar tetapi tetap bisa menoleh.
+function ikutMotor() {
+  if (!bersama.membonceng()) return;
+  if (main.mode === 'kereta') return bersama.turun();
+  const p = bersama.pengemudi(); if (!p) return turunMotor('Anda turun dari motor');
+  if (bersama.penuh()) return turunMotor('Jok belakangnya sudah terisi');
+  if (yawMotor !== null) main.yaw += Math.atan2(Math.sin(p.yaw - yawMotor), Math.cos(p.yaw - yawMotor));
+  yawMotor = arahTokoh = p.yaw; main.x = p.x + Math.sin(p.yaw) * 0.5; main.z = p.z + Math.cos(p.yaw) * 0.5; main.y = pijak(main.x, main.z, p.y + 0.3);
+}
+function tombolBonceng() {
+  const ikut = bersama.membonceng(), c = ikut || main.mode !== 'jalan' ? null : bersama.calon(), t = ikut ? 'Turun dari motor' : c && !diDalam() ? `Naik motor ${c.nama}` : '', e = $('btn-bonceng');
+  e.hidden = !t; const isi = t && !sentuh ? `${t} (G)` : t; if (e.textContent !== isi) e.textContent = isi;
+}
+$('btn-bonceng').onclick = naikTurun;
 // Urutan: jalan kaki, sepeda, motor. Di dalam museum hanya bisa berjalan kaki.
 const URUTAN = [null, ...Object.keys(KENDARAAN)];
 function gantiKendaraan(ke = URUTAN[(URUTAN.indexOf(kendara.jenis) + 1) % URUTAN.length]) {
   if (ke && diDalam()) return;
+  if (bersama?.membonceng()) return turunMotor();
   if (ke && !kendara.jenis) arahTokoh = main.yaw;
   Object.assign(kendara, { jenis: ke, laju: 0, setir: 0, miring: 0, tanjak: 0, gas: false });
   $('btn-kendaraan').lastElementChild.textContent = ke || 'kaki'; $('btn-kendaraan').firstElementChild.hidden = !!ke;
@@ -336,12 +371,13 @@ $('btn-suara').onclick = (e) => {
 $('btn-mulai').onclick = () => { mulaiSuara(); beriNama(); geserMulai(); tampil('jalan'); };
 $('cara').textContent = sentuh
   ? 'Geser jempol kiri untuk berjalan, jempol kanan untuk melihat sekeliling.'
-  : 'W A S D atau panah untuk berjalan, seret mouse untuk melihat, Shift untuk lari, E untuk membaca. B untuk naik sepeda atau motor, V untuk ganti kamera, C untuk kamera otomatis atau bebas, M untuk peta. Kalau ada pemain lain, H untuk melambaikan tangan.';
+  : 'W A S D atau panah untuk berjalan, seret mouse untuk melihat, Shift untuk lari, E untuk membaca. B untuk naik sepeda atau motor, V untuk ganti kamera, C untuk kamera otomatis atau bebas, M untuk peta. Kalau ada pemain lain, H untuk melambaikan tangan dan G untuk naik ke motornya.';
 
 // ---------- putaran utama ----------
 let lama = performance.now(), fase = 0, terakhir = '', petaLagi = 0;
 function bingkai(kini) {
   const dt = Math.min((kini - lama) / 1000, 0.05); lama = kini;
+  bersama.maju(dt); ikutMotor();
   if (main.mode === 'jalan') langkahPemain(dt);
   if (main.mode === 'mulai') {
     const t = tenang ? 0 : Math.sin(kini / 9000) * 0.12;
@@ -354,9 +390,10 @@ function bingkai(kini) {
   }
   if (main.mode !== 'mulai') gambarTokoh(dt);
   tokoh.visible = main.mode !== 'mulai' && main.mode !== 'kereta' && (main.orang === 3 ? jarakKamera > 0.75 : !!kendara.jenis);
-  bunyiKendaraan(main.mode === 'jalan' ? kendara.jenis : null, Math.abs(kendara.laju), kendara.gas, dt);
+  const tumpang = bersama.pengemudi();
+  bunyiKendaraan(main.mode === 'jalan' ? (tumpang ? 'motor' : kendara.jenis) : null, Math.abs(tumpang ? tumpang.laju : kendara.laju), tumpang ? tumpang.laju > 1 : kendara.gas, dt);
   ramai.jalan(dt, kini / 1000);
-  kendara.kaki = main.mode === 'jalan' ? laju : 0; bersama.jalan(dt);
+  kendara.kaki = main.mode === 'jalan' ? laju : 0; bersama.jalan(dt); tombolBonceng();
   if (main.mode === 'peta' && kini > petaLagi) { petaLagi = kini + 500; gambarPemain(); }
   sapaan();
   bayangan(camera.position.x, camera.position.z);
@@ -372,7 +409,7 @@ function bingkai(kini) {
 const arah = new THREE.Vector3();
 function kameraKetiga(dt) {
   const kx = main.x, ky = main.y + 1.62, kz = main.z, bahu = camera.aspect < 0.8 ? 0.22 : kendara.jenis ? 0.35 : 0.5;
-  arah.set(bahu, 0.28, diDalam() ? 2.5 : KENDARAAN[kendara.jenis]?.kamera ?? JARAK).applyEuler(camera.rotation);
+  arah.set(bahu, 0.28, diDalam() ? 2.5 : KENDARAAN[bersama.membonceng() ? 'motor' : kendara.jenis]?.kamera ?? JARAK).applyEuler(camera.rotation);
   const l = arah.length(); arah.divideScalar(l);
   let d = Math.max(0.3, penjaga.tembok.sinar(kx, ky, kz, arah.x, arah.y, arah.z, l + 0.3) - 0.3);
   for (let t = 0.6; t < d; t += 0.3) if (ky + arah.y * t < pijak(kx + arah.x * t, kz + arah.z * t, main.y) + 0.35) { d = t - 0.3; break; }
@@ -380,7 +417,11 @@ function kameraKetiga(dt) {
   camera.position.set(kx + arah.x * jarakKamera, ky + arah.y * jarakKamera, kz + arah.z * jarakKamera);
 }
 function gambarTokoh(dt) {
-  const kx = main.x, kz = main.z;
+  const kx = main.x, kz = main.z, p = bersama.pengemudi();
+  if (p) { // duduk di motor pemain lain
+    tokoh.position.set(p.x, p.y, p.z);
+    return tokoh.userData.gerak(dt, 0, fase, p.yaw, [0, 1, 0], { jenis: 'motor', bonceng: true, miring: p.miring, tanjak: p.tanjak }, main.orang === 3, bersama.lambai());
+  }
   // Permukaan jalan digambar sedikit di atas tanah, jadi telapak kaki dicari dengan sinar ke bawah.
   penjaga.lantai.n = [0, 1, 0];
   const h = penjaga.lantai.sinar(kx, main.y + 0.5, kz, 0, -1, 0, 0.6);
@@ -437,7 +478,7 @@ function berkendara(dt, f, s) {
 }
 
 function langkahPemain(dt) {
-  const kakiKunci = main.kunci && !kendara.jenis, putarTombol = (tombol.has('putarKanan') ? 1 : 0) - (tombol.has('putarKiri') ? 1 : 0);
+  const kakiKunci = main.kunci && !kendara.jenis && !bersama.membonceng(), putarTombol = (tombol.has('putarKanan') ? 1 : 0) - (tombol.has('putarKiri') ? 1 : 0);
   if (!kendara.jenis && !main.kunci) main.yaw -= 1.9 * dt * putarTombol;
   let f = (tombol.has('maju') ? 1 : 0) - (tombol.has('mundur') ? 1 : 0) - stik.y;
   let s = (tombol.has('kanan') ? 1 : 0) - (tombol.has('kiri') ? 1 : 0) + stik.x;
@@ -449,7 +490,7 @@ function langkahPemain(dt) {
     main.yaw += Math.atan2(Math.sin(arahTokoh - main.yaw), Math.cos(arahTokoh - main.yaw)) * Math.min(1, dt * 7);
     if (f) main.pitch += (-0.08 - main.pitch) * Math.min(1, dt * 2.5);
   }
-  const l = kendara.jenis ? 0 : Math.hypot(f, s);
+  const l = kendara.jenis || bersama.membonceng() ? 0 : Math.hypot(f, s);
   if (l > 1) { f /= l; s /= l; }
   const v = (tombol.has('lari') || (sentuh && l > 0.95) ? 9 : 4.4) * dt;
   laju = 0;

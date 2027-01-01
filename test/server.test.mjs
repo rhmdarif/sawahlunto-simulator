@@ -8,6 +8,8 @@ test('nama dan posisi dari pemain dibersihkan', () => {
   assert.equal(rapikanNama('  Budi\u202e\n  <b> '), 'Budi <b>'); assert.equal(rapikanNama({}), 'Tamu'); assert.equal(rapikanNama('a'.repeat(99)).length, 24);
   assert.equal(bersihkan({ x: 'a', z: 1 }), null);
   assert.deepEqual(bersihkan({ x: 1e9, z: 2, k: 'tank', m: 'x', jahat: 'ya' }), { x: 2000, y: 0, z: 2, a: 0, v: 0, h: 0, m: 'jalan' });
+  const id = '0123456789abcdef', b = bersihkan({ x: 0, z: 0, i: id, b: id }), c = bersihkan({ x: 0, z: 0, i: 'x', b: null });
+  assert.deepEqual([b.i, b.b, 'i' in c, 'b' in c], [id, id, false, false]);
 });
 
 test('pemain saling melihat, pindah nama, dan hilang saat keluar; asal lain dan pemain berlebih ditolak', async (t) => {

@@ -34,9 +34,9 @@ export function buatTokoh(BAJU = '#ead9b0', TAS = '#8f2a22') {
     warnai(new THREE.CylinderGeometry(0.2, 0.17, 0.44, 14).scale(1, 1, 0.68), BAJU, 0, 0.28, 0),
     warnai(bola(0.2, 1, 0.42, 0.68), BAJU, 0, 0.5, 0),
     warnai(new THREE.CylinderGeometry(0.178, 0.178, 0.05, 14).scale(1, 1, 0.72), SEPATU, 0, 0.08, 0),
-    warnai(new THREE.BoxGeometry(0.3, 0.38, 0.15), TAS, 0, 0.32, 0.2), warnai(new THREE.BoxGeometry(0.24, 0.16, 0.07), TUTUP, 0, 0.23, 0.3), warnai(new THREE.BoxGeometry(0.31, 0.08, 0.17), TUTUP, 0, 0.5, 0.2),
     ...[-0.11, 0.11].map((x) => warnai(new THREE.BoxGeometry(0.045, 0.36, 0.03), TAS, x, 0.36, -0.135)),
   ]);
+  const ransel = bagian(dada, 0, 0, 0, [warnai(new THREE.BoxGeometry(0.3, 0.38, 0.15), TAS, 0, 0.32, 0.2), warnai(new THREE.BoxGeometry(0.24, 0.16, 0.07), TUTUP, 0, 0.23, 0.3), warnai(new THREE.BoxGeometry(0.31, 0.08, 0.17), TUTUP, 0, 0.5, 0.2)]);
   const kepala = bagian(dada, 0, 0.6, 0, [
     warnai(new THREE.CylinderGeometry(0.055, 0.06, 0.12, 10), KULIT, 0, 0, 0), warnai(bola(0.105, 0.92, 1.15, 1), KULIT, 0, 0.13, 0), warnai(bola(0.112, 0.95, 1, 0.95), RAMBUT, 0, 0.155, 0.018),
     warnai(bola(0.02), KULIT, 0, 0.12, -0.108), ...[-0.038, 0.038].map((x) => warnai(bola(0.012), RAMBUT, x, 0.15, -0.098)),
@@ -59,7 +59,8 @@ export function buatTokoh(BAJU = '#ead9b0', TAS = '#8f2a22') {
   akar.add(bayang); akar.visible = false;
 
   const naik = (dt, k) => {
-    const K = KENDARAAN[k.jenis], [dy, dz] = K.duduk, c = K.condong, t = tunggangan[k.jenis].userData.jalan(dt, k.laju, k.setir, k.gas);
+    const B = k.bonceng && KENDARAAN[k.jenis].bonceng, K = B || KENDARAAN[k.jenis], [dy, dz] = K.duduk, c = K.condong; // pembonceng: pegangan di pinggang pengemudi
+    const t = B ? { tangan: [B.tangan, B.tangan], kaki: [B.kaki, B.kaki] } : tunggangan[k.jenis].userData.jalan(dt, k.laju, k.setir, k.gas);
     badan.position.set(0, dy, dz); dada.rotation.set(-c, 0, 0); dada.scale.y = 1; kepala.rotation.x = c * 0.92;
     kaki.forEach((r, i) => lipat(r, 0.4, 0.417, t.kaki[i][0] - dy - 0.86, t.kaki[i][1] - dz, 1));
     lengan.forEach((r, i) => { // letak genggaman diputar ke ruang dada yang condong
@@ -70,14 +71,14 @@ export function buatTokoh(BAJU = '#ead9b0', TAS = '#8f2a22') {
   let laju = 0, waktu = 0;
   const melambai = () => { const [a, b] = lengan[1]; a.rotation.set(0, 0, 2.6); b.rotation.set(0, 0, Math.sin(waktu * 9) * 0.4); };
   // kecepatan dalam m/dtk; fase maju pi tiap satu langkah
-  // kendara: null saat berjalan kaki, atau { jenis, laju, setir, miring, tanjak, gas }
+  // kendara: null saat berjalan kaki, atau { jenis, laju, setir, miring, tanjak, gas, bonceng: duduk di belakang, membawa: ada yang duduk di belakang }
   akar.userData.gerak = (dt, kecepatan, fase, arah, normal, kendara, orang3, lambai = 0) => {
     laju += (kecepatan - laju) * Math.min(1, dt * 9); waktu += dt;
     const k = Math.min(1, laju / 4), lari = THREE.MathUtils.clamp((laju - 4.6) / 4, 0, 1), s = Math.sin(fase);
-    for (const [j, v] of Object.entries(tunggangan)) v.visible = kendara?.jenis === j;
+    for (const [j, v] of Object.entries(tunggangan)) v.visible = kendara?.jenis === j && !kendara.bonceng; ransel.visible = !kendara?.membawa;
     badan.visible = bayang.visible = orang3; helm.visible = kendara?.jenis === 'motor'; topi.visible = !helm.visible;
     poros.rotation.set(kendara?.tanjak || 0, arah, kendara?.miring || 0);
-    n.set(...normal); bayang.quaternion.copy(q.setFromUnitVectors(atasY, n)).multiply(q.setFromAxisAngle(atasY, arah)); bayang.position.copy(n).multiplyScalar(0.02); bayang.scale.set(1, kendara ? 2.1 : 1, 1);
+    n.set(...normal); bayang.quaternion.copy(q.setFromUnitVectors(atasY, n)).multiply(q.setFromAxisAngle(atasY, arah)); bayang.position.copy(n).multiplyScalar(0.02); bayang.scale.set(1, kendara ? 2.1 : 1, 1); if (kendara?.bonceng) bayang.visible = false;
     lengan[1][1].rotation.z = 0;
     if (kendara) { laju = 0; naik(dt, kendara); if (lambai > 0) melambai(); return; }
     badan.position.z = 0; lengan.forEach(([a], i) => { a.rotation.z = (i ? 1 : -1) * 0.09; });

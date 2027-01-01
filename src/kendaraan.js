@@ -5,7 +5,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 // Satuan meter dan detik. duduk/setang/pijakan dipakai karakter untuk menaruh badan, tangan, dan kaki.
 export const KENDARAAN = {
   sepeda: { maks: 9, mundur: 1.4, gas: 3, rem: 9, luncur: 0.8, poros: 1.06, hidung: 0.75, kamera: 4.5, duduk: [0.1, 0.25], condong: 0.38, setang: [0.25, 1.06, -0.24], garpu: -0.55, engkol: [0.29, 0.03, 0.165], roda: 0.33 },
-  motor: { maks: 15, mundur: 1.8, gas: 5.5, rem: 13, luncur: 2.2, poros: 1.24, hidung: 0.85, kamera: 5.2, duduk: [0.08, 0.2], condong: 0.35, setang: [0.27, 1.02, -0.26], garpu: -0.58, pijakan: [0.385, -0.12], roda: 0.29 },
+  motor: { maks: 15, mundur: 1.8, gas: 5.5, rem: 13, luncur: 2.2, poros: 1.24, hidung: 0.85, kamera: 5.2, duduk: [0.08, 0.2], condong: 0.35, setang: [0.27, 1.02, -0.26], garpu: -0.58, pijakan: [0.385, -0.12], roda: 0.29,
+    bonceng: { duduk: [0.13, 0.6], condong: 0.1, tangan: [1.1, 0.27], kaki: [0.4, 0.34] } },
 };
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);

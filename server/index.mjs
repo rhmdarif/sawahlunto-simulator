@@ -15,11 +15,13 @@ const DETAK = 40; // milidetik antara dua kiriman ke semua pemain
 const BATAS_PESAN = 60, PER_ALAMAT = 12; // pesan per detik per pemain, sambungan per alamat
 const JENIS = new Set(['sepeda', 'motor']), MODE = new Set(['jalan', 'jeda', 'kereta', 'baca']);
 
+const layar = (v) => typeof v === 'string' && /^[0-9a-f]{16}$/.test(v);
 export const rapikanNama = (s) => (typeof s === 'string' ? s.normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '').replace(/\s+/g, ' ').trim() : '').slice(0, 24).replace(/[\ud800-\udbff]$/, '').trim() || 'Tamu';
 // Hanya medan yang dikenal dan angka yang wajar yang diteruskan ke pemain lain.
 export function bersihkan(p) {
   if (!p || typeof p !== 'object' || !Number.isFinite(p.x) || !Number.isFinite(p.z)) return null;
   const n = (v, m) => (Number.isFinite(v) ? Math.min(m, Math.max(-m, v)) : 0), o = { x: n(p.x, 2000), y: n(p.y, 500), z: n(p.z, 2000), a: n(p.a, 10), v: n(p.v, 20), h: Math.max(0, n(p.h, 1e9)), m: MODE.has(p.m) ? p.m : 'jalan' };
+  if (layar(p.i)) o.i = p.i; if (layar(p.b)) o.b = p.b;
   return JENIS.has(p.k) ? { ...o, k: p.k, s: n(p.s, 1), g: n(p.g, 1), t: n(p.t, 1) } : o;
 }
 

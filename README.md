@@ -38,7 +38,7 @@ Satu proses Node menyajikan game dan meneruskan posisi pemain lewat WebSocket (`
 | `src/kendaraan.js` | Model dan sifat jalan sepeda dan sepeda motor (kecepatan, rem, belok). |
 | `src/jalur.js` | Jaringan lajur kendaraan dari data jalan OpenStreetMap, serta aturan satu arah Jl. Yos Sudarso (ke selatan), Jl. A. Yani (ke utara), dan penghubungnya di dekat pasar. |
 | `src/keramaian.js`, `src/orang.js` | Lalu lintas, pejalan kaki, warga yang berkumpul, sepak bola, dan cara menggambarnya. |
-| `src/bersama.js`, `src/kabar.js` | Bermain bersama: posisi, nama, dan lambaian pemain lain lewat kemampuan `room` dan `user` artifact Claude. `db` menjadi jalur cadangan (`hadir/`) dan tempat catatan sambungan (`diagnosa/`, tanpa nama). Di luar artifact bagian ini diam. |
+| `src/bersama.js`, `src/kabar.js` | Bermain bersama: posisi, nama, lambaian, dan berboncengan motor (tombol G) lewat kemampuan `room` dan `user` artifact Claude. `db` menjadi jalur cadangan (`hadir/`) dan tempat catatan sambungan (`diagnosa/`, tanpa nama). Di luar artifact bagian ini diam. |
 | `server/index.mjs`, `src/soket.js` | Server multipemain sendiri dan sambungan game ke sana. Dipakai otomatis kalau halaman disajikan oleh server itu. |
 | `src/tokoh.js` | Karakter pemain dan penjaga agar kamera orang ketiga tidak menembus tembok atau atap. |
 | `src/audio.js` | Suara sungai, burung, langkah, sirene, peluit, dan uap kereta. |

@@ -55,6 +55,8 @@ button:hover { background: #fff; }
 #nama-pemain small { display: block; font-size: 13px; font-weight: 400; }
 #kabar { position: fixed; left: 50%; top: 34%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 8px 14px; border-radius: 4px; background: #1c5f8a; color: #fff; font-size: 16px; text-align: center; pointer-events: none; }
 #btn-baca { position: fixed; left: 50%; bottom: max(40px, 8vh); transform: translateX(-50%); font-size: 19px; padding: 12px 24px; max-width: calc(100vw - 32px); }
+#btn-bonceng { position: fixed; left: 50%; bottom: calc(max(40px, 8vh) + 62px); transform: translateX(-50%); font-size: 18px; max-width: calc(100vw - 32px); background: #1c5f8a; color: #fff; }
+#btn-bonceng:hover { background: #24729f; }
 #stik { display: none; position: fixed; left: 26px; bottom: 34px; width: 124px; height: 124px; border-radius: 50%; border: 2px solid rgba(246,242,232,.75); background: rgba(43,41,39,.35); pointer-events: none; }
 #stik i { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px; border-radius: 50%; background: var(--kapur); }
 
@@ -93,7 +95,7 @@ button:hover { background: #fff; }
 #peta-daftar button:hover { background: #ebe4d3; }
 #peta-daftar em { font-style: normal; color: var(--abu); font-size: 15px; }
 
-@media (pointer: coarse) { #stik { display: block; } #btn-baca { bottom: 178px; } }
+@media (pointer: coarse) { #stik { display: block; } #btn-baca { bottom: 178px; } #btn-bonceng { bottom: 238px; } }
 @media (max-width: 760px) {
   .mulai { background: linear-gradient(0deg, rgba(28,25,22,.94) 0%, rgba(28,25,22,.78) 60%, rgba(28,25,22,.45) 100%); }
   #panel { top: auto; width: 100%; max-height: 72vh; padding: 22px 22px 36px; }
