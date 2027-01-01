@@ -15,6 +15,7 @@ import { buatTokoh, buatPenjaga } from './tokoh.js';
 import { buatKeramaian } from './keramaian.js';
 import { kereta } from './kereta.js';
 import { ingatRambu } from './rambu.js';
+import { buatBersama } from './bersama.js';
 import { mulaiSuara, setSuara, suaraNyala, suasana, langkah, sirene, bunyiKendaraan, bunyiLalu, klakson } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
@@ -83,7 +84,7 @@ langit.frustumCulled = false; scene.add(langit);
 
 const main = { x: -27, z: -196, y: tinggi(-27, -196), yaw: -0.1, pitch: 0.05, mode: 'mulai', orang: 3, kunci: false }; // kunci: kamera otomatis di belakang pemain
 const tokoh = buatTokoh(); scene.add(tokoh);
-let penjaga, ramai, jarakKamera = JARAK, arahTokoh = main.yaw, laju = 0;
+let penjaga, ramai, bersama, jarakKamera = JARAK, arahTokoh = main.yaw, laju = 0;
 const kendara = { jenis: null, laju: 0, setir: 0, miring: 0, tanjak: 0, gas: false };
 const dibaca = new Set();
 const tombol = new Set();
@@ -176,6 +177,7 @@ function bukaPeta() {
     const g = (m - d) / 2 / d; a.x -= dx * g; a.y -= dy * g; b.x += dx * g; b.y += dy * g;
   }
   const taruh = (e, x, y) => { e.style.left = `${(x / lebar) * 100}%`; e.style.top = `${(y / (TP * sk)) * 100}%`; wadah.append(e); };
+  gambarPemain();
   for (const p of pin) taruh(Object.assign(document.createElement('span'), { textContent: p.t, className: `${p.sudah ? 'sudah' : ''}${p.lebar ? ' lebar' : ''}` }), p.x, p.y);
   const aku = document.createElement('b'); aku.style.transform = `rotate(${-main.yaw}rad)`; taruh(aku, px(main.x) * sk, pz(main.z) * sk);
   $('peta-ket').textContent = dibaca.size === POINTS.length
@@ -187,6 +189,46 @@ function bukaPeta() {
     t.onclick = () => { keTitik(p.id); tampil('jalan'); };
     li.append(t); return li;
   }));
+}
+// Pemain lain di peta, diperbarui selama peta terbuka. Namanya di daftar bisa dipilih untuk menyusul.
+function gambarPemain() {
+  const orang = bersama?.daftar() ?? [], wadah = $('peta-gambar'), daftar = $('peta-pemain'), kunci = orang.map((o) => o.kunci + o.nama).join();
+  wadah.querySelectorAll('i').forEach((e) => e.remove());
+  for (const o of orang) {
+    const e = document.createElement('i'); e.append(Object.assign(document.createElement('em'), { textContent: o.nama }));
+    e.style.left = `${(px(o.x) / LP) * 100}%`; e.style.top = `${(pz(o.z) / TP) * 100}%`; wadah.append(e);
+  }
+  $('peta-bersama').hidden = !orang.length;
+  if (daftar.dataset.kunci === kunci) return;
+  daftar.dataset.kunci = kunci;
+  daftar.replaceChildren(...orang.map((o) => {
+    const li = document.createElement('li'), t = document.createElement('button');
+    t.append(Object.assign(document.createElement('span'), { textContent: o.nama }), Object.assign(document.createElement('em'), { textContent: 'susul' }));
+    t.onclick = () => susul(o.kunci) && tampil('jalan'); li.append(t); return li;
+  }));
+}
+function susul(kunci) {
+  const o = bersama.daftar().find((p) => p.kunci === kunci); if (!o) return false;
+  if (dalamDi(o.x, o.z)) gantiKendaraan(null);
+  for (const d of [1.8, 2.6, 3.6, 5]) for (let k = 0; k < 8; k++) { // mulai dari belakangnya
+    const a = o.yaw + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * (Math.PI / 4), x = o.x + Math.sin(a) * d, z = o.z + Math.cos(a) * d, y = pijak(x, z, o.y + 0.5);
+    if (Math.abs(y - o.y) > 1 || dalamDi(x, z) !== dalamDi(o.x, o.z) || !bebas(x, z, o.y + 0.5)) continue;
+    Object.assign(main, { x, z, y, yaw: a, pitch: -0.08 }); arahTokoh = a; kendara.laju = kendara.setir = 0; return true;
+  }
+  return false;
+}
+// Semua pemain mulai di tempat yang sama, jadi yang datang belakangan bergeser sedikit.
+function geserMulai() {
+  const orang = bersama.daftar(), penuh = (x, z) => orang.some((o) => Math.hypot(o.x - x, o.z - z) < 1.1), { x, z } = main;
+  for (let k = 0; k < 40 && penuh(main.x, main.z); k++) {
+    const a = k * 2.4, d = 1 + k * 0.12, nx = x + Math.cos(a) * d, nz = z + Math.sin(a) * d;
+    if (!penuh(nx, nz) && bebas(nx, nz)) Object.assign(main, { x: nx, z: nz, y: tinggi(nx, nz) });
+  }
+}
+function saatPemainBerubah(orang) {
+  const n = orang.length; $('btn-salam').hidden = !n; $('jumlah').textContent = n + 1;
+  $('hadir').hidden = !n; $('hadir').textContent = `${n} pemain lain sedang di kota.`;
+  if (main.mode === 'peta') gambarPemain();
 }
 export function keTitik(id) {
   const p = POINTS.find((q) => q.id === id);
@@ -216,6 +258,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyV') return gantiKamera();
   if (e.code === 'KeyB') return gantiKendaraan();
   if (e.code === 'KeyC') return gantiArah();
+  if (e.code === 'KeyH' && !$('btn-salam').hidden) return bersama.lambaikan();
   if (TOMBOL[e.code]) { tombol.add(TOMBOL[e.code]); e.preventDefault(); }
 });
 addEventListener('keyup', (e) => tombol.delete(TOMBOL[e.code]));
@@ -257,6 +300,7 @@ kanvas.addEventListener('pointercancel', lepas);
 document.querySelectorAll('[data-tutup]').forEach((t) => { t.onclick = () => tampil('jalan'); });
 $('btn-baca').onclick = () => dekat && buka(dekat.id);
 $('btn-peta').onclick = bukaPeta;
+$('btn-salam').onclick = () => bersama.lambaikan();
 function gantiKamera(ke = main.orang === 3 ? 1 : 3) {
   main.orang = ke; jarakKamera = 0.8;
   $('btn-kamera').lastElementChild.textContent = ke === 3 ? 'ketiga' : 'pertama';
@@ -280,13 +324,13 @@ $('btn-suara').onclick = (e) => {
   const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
   e.currentTarget.setAttribute('aria-pressed', on); e.currentTarget.textContent = `Suara: ${on ? 'nyala' : 'mati'}`; setSuara(on);
 };
-$('btn-mulai').onclick = () => { mulaiSuara(); tampil('jalan'); };
+$('btn-mulai').onclick = () => { mulaiSuara(); geserMulai(); tampil('jalan'); };
 $('cara').textContent = sentuh
   ? 'Geser jempol kiri untuk berjalan, jempol kanan untuk melihat sekeliling.'
-  : 'W A S D atau panah untuk berjalan, seret mouse untuk melihat, Shift untuk lari, E untuk membaca. B untuk naik sepeda atau motor, V untuk ganti kamera, C untuk kamera otomatis atau bebas, M untuk peta.';
+  : 'W A S D atau panah untuk berjalan, seret mouse untuk melihat, Shift untuk lari, E untuk membaca. B untuk naik sepeda atau motor, V untuk ganti kamera, C untuk kamera otomatis atau bebas, M untuk peta. Kalau ada pemain lain, H untuk melambaikan tangan.';
 
 // ---------- putaran utama ----------
-let lama = performance.now(), fase = 0, terakhir = '';
+let lama = performance.now(), fase = 0, terakhir = '', petaLagi = 0;
 function bingkai(kini) {
   const dt = Math.min((kini - lama) / 1000, 0.05); lama = kini;
   if (main.mode === 'jalan') langkahPemain(dt);
@@ -303,6 +347,8 @@ function bingkai(kini) {
   tokoh.visible = main.mode !== 'mulai' && main.mode !== 'kereta' && (main.orang === 3 ? jarakKamera > 0.75 : !!kendara.jenis);
   bunyiKendaraan(main.mode === 'jalan' ? kendara.jenis : null, Math.abs(kendara.laju), kendara.gas, dt);
   ramai.jalan(dt, kini / 1000);
+  kendara.kaki = main.mode === 'jalan' ? laju : 0; bersama.jalan(dt);
+  if (main.mode === 'peta' && kini > petaLagi) { petaLagi = kini + 500; gambarPemain(); }
   sapaan();
   bayangan(camera.position.x, camera.position.z);
   for (const f of dunia.flags) {
@@ -330,7 +376,7 @@ function gambarTokoh(dt) {
   penjaga.lantai.n = [0, 1, 0];
   const h = penjaga.lantai.sinar(kx, main.y + 0.5, kz, 0, -1, 0, 0.6);
   tokoh.position.set(kx, (h < 0.6 ? main.y + 0.5 - h : main.y) + (kendara.jenis ? 0.03 : 0.01), kz);
-  tokoh.userData.gerak(dt, main.mode === 'jalan' ? laju : 0, fase, arahTokoh, penjaga.lantai.n, kendara.jenis && kendara, main.orang === 3);
+  tokoh.userData.gerak(dt, main.mode === 'jalan' ? laju : 0, fase, arahTokoh, penjaga.lantai.n, kendara.jenis && kendara, main.orang === 3, bersama.lambai());
 }
 // Warga yang didekati menyapa. Kalimatnya menunjuk papan terdekat yang belum dibaca.
 const ARAH8 = ['timur', 'tenggara', 'selatan', 'barat daya', 'barat', 'barat laut', 'utara', 'timur laut'], titikSapa = new THREE.Vector3();
@@ -435,10 +481,11 @@ async function siap() {
   await new Promise((r) => setTimeout(r, 30));
   dunia = buildWorld(scene, sentuh, { main, kendara, camera, tampil, gantiKendaraan, tenang }); penjaga = buatPenjaga(scene);
   ramai = buatKeramaian(scene, { dunia, penjaga, main, camera, kendara, sentuh, batas: BOUNDS, klakson, bunyiLalu, arah: () => arahTokoh });
+  bersama = buatBersama(scene, { main, kendara, camera, tokoh, penjaga, batas: BOUNDS, sentuh, arah: () => arahTokoh, saatBerubah: saatPemainBerubah });
   ukur(); hitung(); gambarPeta();
   renderer.shadowMap.autoUpdate = false;
   renderer.setAnimationLoop(bingkai);
   $('btn-mulai').disabled = false; $('btn-mulai').textContent = 'Mulai berjalan';
-  window.__uji = { main, dunia, bebas, keTitik, buka, tampil, POINTS, BOUNDS, info: renderer.info, dibaca, camera, scene, THREE, pijak, diDek, gerak, gantiKamera, gantiKendaraan, gantiArah, kendara, arah: (v) => (v === undefined ? arahTokoh : (arahTokoh = main.yaw = v)), tokoh, penjaga, ramai, jarakKamera: () => jarakKamera };
+  window.__uji = { main, dunia, bebas, keTitik, buka, tampil, POINTS, BOUNDS, info: renderer.info, dibaca, camera, scene, THREE, pijak, diDek, gerak, gantiKamera, gantiKendaraan, gantiArah, kendara, arah: (v) => (v === undefined ? arahTokoh : (arahTokoh = main.yaw = v)), tokoh, penjaga, ramai, bersama, susul, jarakKamera: () => jarakKamera };
 }
 siap();

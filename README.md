@@ -28,6 +28,7 @@ Prototipe R&D: wisata sejarah virtual kota tua Sawahlunto, satu level, berjalan 
 | `src/kendaraan.js` | Model dan sifat jalan sepeda dan sepeda motor (kecepatan, rem, belok). |
 | `src/jalur.js` | Jaringan lajur kendaraan dari data jalan OpenStreetMap, serta aturan satu arah Jl. Yos Sudarso (ke selatan), Jl. A. Yani (ke utara), dan penghubungnya di dekat pasar. |
 | `src/keramaian.js`, `src/orang.js` | Lalu lintas, pejalan kaki, warga yang berkumpul, sepak bola, dan cara menggambarnya. |
+| `src/bersama.js`, `src/kabar.js` | Bermain bersama: posisi, nama, dan lambaian pemain lain lewat kemampuan `room` dan `user` artifact Claude. Di luar artifact bagian ini diam. Untuk server sendiri, ganti fungsi `sambung` dan `kirim`. |
 | `src/tokoh.js` | Karakter pemain dan penjaga agar kamera orang ketiga tidak menembus tembok atau atap. |
 | `src/audio.js` | Suara sungai, burung, langkah, sirene, peluit, dan uap kereta. |
 
@@ -57,5 +58,6 @@ Menjalankan `olah.py` menimpa semuanya, dan kode sekarang membutuhkan unsur keli
 - Belum dibuat: selasar dan gerbang RSUD, sekolah di seberang Koperasi, kantor lurah bergonjong, taman bermain dekat silo.
 - Sepeda dan motor muncul di tempat saat dipilih dan hilang saat turun. Lalu lintas dan warga hanya hiasan: jenis kendaraan, jumlah, dan letak orang bukan data nyata. Kecepatan puncak 32 dan 54 km/jam.
 - Nisan di museum hanya ilustrasi. Letak Mak Itam dan gerbong di rel juga pilihan kami.
+- Mode bersama hanya membagikan pemain. Lalu lintas, warga, dan bola dijalankan sendiri di tiap perangkat, jadi berbeda di tiap layar. Pemain tidak saling menghalangi.
 - Lorong Mbah Soero belum bisa dimasuki.
 - Teks sejarah berasal dari sumber daring dan belum diperiksa ahli atau pengelola museum. Bagian yang sumbernya tidak sepakat diberi catatan di panelnya.

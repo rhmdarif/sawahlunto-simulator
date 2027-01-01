@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { M } from './materials.js';
 import { KENDARAAN, buatKendaraan, warnai } from './kendaraan.js';
 
-const KULIT = '#a9714c', BAJU = '#ead9b0', CELANA = '#4b4238', SEPATU = '#2a2523', TAS = '#8f2a22', TOPI = '#b98f52', RAMBUT = '#231a16';
+const KULIT = '#a9714c', CELANA = '#4b4238', SEPATU = '#2a2523', TOPI = '#b98f52', RAMBUT = '#231a16';
 
 // Dua ruas (paha-betis atau lengan) dilipat supaya ujungnya sampai di [y, z] dari pangkalnya. tekuk 1 = lutut ke depan, -1 = siku ke belakang.
 export const lipat = ([a, b], p, q, y, z, tekuk) => {
@@ -20,7 +20,9 @@ export function bahanBayang() {
 }
 
 // ---------- karakter: pelancong bertopi dan beransel, muka menghadap -z seperti kamera ----------
-export function buatTokoh() {
+// Pemain lain memakai baju dan ransel berwarna lain.
+export function buatTokoh(BAJU = '#ead9b0', TAS = '#8f2a22') {
+  const TUTUP = `#${new THREE.Color(TAS).multiplyScalar(0.62).getHexString()}`;
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const kapsul = (r, l) => new THREE.CapsuleGeometry(r, l, 4, 10), bola = (r, sx = 1, sy = 1, sz = 1) => new THREE.SphereGeometry(r, 14, 10).scale(sx, sy, sz);
   const bagian = (induk, x, y, z, geo) => { const g = new THREE.Group(); g.position.set(x, y, z); g.add(new THREE.Mesh(mergeGeometries(geo), mat)); induk.add(g); return g; };
@@ -32,7 +34,7 @@ export function buatTokoh() {
     warnai(new THREE.CylinderGeometry(0.2, 0.17, 0.44, 14).scale(1, 1, 0.68), BAJU, 0, 0.28, 0),
     warnai(bola(0.2, 1, 0.42, 0.68), BAJU, 0, 0.5, 0),
     warnai(new THREE.CylinderGeometry(0.178, 0.178, 0.05, 14).scale(1, 1, 0.72), SEPATU, 0, 0.08, 0),
-    warnai(new THREE.BoxGeometry(0.3, 0.38, 0.15), TAS, 0, 0.32, 0.2), warnai(new THREE.BoxGeometry(0.24, 0.16, 0.07), '#74211b', 0, 0.23, 0.3), warnai(new THREE.BoxGeometry(0.31, 0.08, 0.17), '#74211b', 0, 0.5, 0.2),
+    warnai(new THREE.BoxGeometry(0.3, 0.38, 0.15), TAS, 0, 0.32, 0.2), warnai(new THREE.BoxGeometry(0.24, 0.16, 0.07), TUTUP, 0, 0.23, 0.3), warnai(new THREE.BoxGeometry(0.31, 0.08, 0.17), TUTUP, 0, 0.5, 0.2),
     ...[-0.11, 0.11].map((x) => warnai(new THREE.BoxGeometry(0.045, 0.36, 0.03), TAS, x, 0.36, -0.135)),
   ]);
   const kepala = bagian(dada, 0, 0.6, 0, [
@@ -66,21 +68,24 @@ export function buatTokoh() {
   };
   const atasY = new THREE.Vector3(0, 0, 1), q = new THREE.Quaternion(), n = new THREE.Vector3();
   let laju = 0, waktu = 0;
+  const melambai = () => { const [a, b] = lengan[1]; a.rotation.set(0, 0, 2.6); b.rotation.set(0, 0, Math.sin(waktu * 9) * 0.4); };
   // kecepatan dalam m/dtk; fase maju pi tiap satu langkah
   // kendara: null saat berjalan kaki, atau { jenis, laju, setir, miring, tanjak, gas }
-  akar.userData.gerak = (dt, kecepatan, fase, arah, normal, kendara, orang3) => {
+  akar.userData.gerak = (dt, kecepatan, fase, arah, normal, kendara, orang3, lambai = 0) => {
     laju += (kecepatan - laju) * Math.min(1, dt * 9); waktu += dt;
     const k = Math.min(1, laju / 4), lari = THREE.MathUtils.clamp((laju - 4.6) / 4, 0, 1), s = Math.sin(fase);
     for (const [j, v] of Object.entries(tunggangan)) v.visible = kendara?.jenis === j;
     badan.visible = bayang.visible = orang3; helm.visible = kendara?.jenis === 'motor'; topi.visible = !helm.visible;
     poros.rotation.set(kendara?.tanjak || 0, arah, kendara?.miring || 0);
     n.set(...normal); bayang.quaternion.copy(q.setFromUnitVectors(atasY, n)).multiply(q.setFromAxisAngle(atasY, arah)); bayang.position.copy(n).multiplyScalar(0.02); bayang.scale.set(1, kendara ? 2.1 : 1, 1);
-    if (kendara) { laju = 0; return naik(dt, kendara); }
+    lengan[1][1].rotation.z = 0;
+    if (kendara) { laju = 0; naik(dt, kendara); if (lambai > 0) melambai(); return; }
     badan.position.z = 0; lengan.forEach(([a], i) => { a.rotation.z = (i ? 1 : -1) * 0.09; });
     badan.position.y = -0.035 * k * (1 - Math.abs(s)) + lari * 0.05 * Math.abs(Math.cos(fase)); dada.rotation.x = -0.05 * k - 0.16 * lari; dada.rotation.y = s * 0.1 * k; kepala.rotation.x = -dada.rotation.x * 0.7;
     dada.scale.y = 1 + Math.sin(waktu * 1.8) * 0.006 * (1 - k);
     kaki.forEach(([a, b], i) => { const t = i ? s : -s, c = (i ? 1 : -1) * Math.cos(fase); a.rotation.x = t * (0.55 + lari * 0.3) * k; b.rotation.x = -(0.08 + Math.max(0, c) * (0.75 + lari * 0.65)) * k; });
     lengan.forEach(([a, b], i) => { a.rotation.x = (i ? -s : s) * (0.45 + lari * 0.35) * k; b.rotation.x = (0.12 + k * 0.25 + lari * 1.05); });
+    if (lambai > 0) melambai();
   };
   return akar;
 }
