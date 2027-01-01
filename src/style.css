@@ -20,6 +20,8 @@ button:hover { background: #fff; }
 .mulai p { font-size: 19px; }
 .mulai .utama { margin: 24px 0 16px; font-size: 20px; padding: 12px 28px; }
 .mulai .cara { font-size: 16px; }
+#baris-nama { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 18px; }
+#nama { min-height: 44px; width: min(280px, 100%); padding: 8px 12px; border: 0; border-radius: 4px; background: var(--kapur); color: var(--arang); font: 400 17px "Source Sans 3", sans-serif; }
 .mulai #hadir { margin-bottom: 8px; font-size: 16px; font-weight: 600; color: var(--kuningan); }
 .mulai .kecil { font-size: 15px; color: #d3cab8; margin-top: 6px; }
 
@@ -93,6 +95,7 @@ button:hover { background: #fff; }
 
 @media (pointer: coarse) { #stik { display: block; } #btn-baca { bottom: 178px; } }
 @media (max-width: 760px) {
+  .mulai { background: linear-gradient(0deg, rgba(28,25,22,.94) 0%, rgba(28,25,22,.78) 60%, rgba(28,25,22,.45) 100%); }
   #panel { top: auto; width: 100%; max-height: 72vh; padding: 22px 22px 36px; }
   #panel h2, #peta h2 { font-size: 28px; }
   .peta-isi { grid-template-columns: 1fr; gap: 18px; }

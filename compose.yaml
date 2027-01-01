@@ -1,0 +1,15 @@
+# Untuk VPS: DOMAIN=game.contoh.id docker compose up -d --build
+# Caddy mengurus HTTPS sendiri; arahkan dulu catatan DNS domain itu ke alamat VPS.
+services:
+  game:
+    build: .
+    restart: unless-stopped
+    environment: { PROKSI: "1", MAKS: "50" }
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMAIN:?isi DOMAIN} --to game:8080
+    ports: ["80:80", "443:443"]
+    volumes: ["caddy:/data"]
+volumes:
+  caddy:

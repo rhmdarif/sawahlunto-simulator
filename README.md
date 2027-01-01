@@ -5,6 +5,16 @@ Prototipe R&D: wisata sejarah virtual kota tua Sawahlunto, satu level, berjalan 
 - Main tanpa server: jalankan `npm install` dan `npm run build`, lalu buka `dist/index.html` (semuanya ada di satu berkas).
 - Mengembangkan: `npm install`, lalu `npm run dev`.
 - Uji isi: `npm test`.
+- Bermain bersama lewat server sendiri: `npm run build`, lalu `npm run server`, dan buka `http://localhost:8080`. HP di Wi-Fi yang sama membuka `http://<alamat IP komputer>:8080`.
+
+## Memasang server
+
+Satu proses Node menyajikan game dan meneruskan posisi pemain lewat WebSocket (`/ws`), tanpa basis data. Semua pemain harus masuk ke proses yang sama, jadi jalankan satu salinan saja.
+
+- **VPS:** pasang Docker, arahkan DNS domain ke VPS, lalu `DOMAIN=game.contoh.id docker compose up -d --build`. HTTPS diurus Caddy.
+- **Layanan hosting yang menerima Dockerfile dan WebSocket:** pakai `Dockerfile`; porta dibaca dari `PORT`, pemeriksaan kesehatan di `/sehat`.
+- Pilih lokasi di Jakarta atau Singapura. Hosting PHP biasa tidak bisa menjalankan server ini.
+- Pengaturan lain (`MAKS`, `ASAL`, `PROKSI`) dijelaskan di awal `server/index.mjs`.
 
 ## Isi proyek
 
@@ -28,7 +38,8 @@ Prototipe R&D: wisata sejarah virtual kota tua Sawahlunto, satu level, berjalan 
 | `src/kendaraan.js` | Model dan sifat jalan sepeda dan sepeda motor (kecepatan, rem, belok). |
 | `src/jalur.js` | Jaringan lajur kendaraan dari data jalan OpenStreetMap, serta aturan satu arah Jl. Yos Sudarso (ke selatan), Jl. A. Yani (ke utara), dan penghubungnya di dekat pasar. |
 | `src/keramaian.js`, `src/orang.js` | Lalu lintas, pejalan kaki, warga yang berkumpul, sepak bola, dan cara menggambarnya. |
-| `src/bersama.js`, `src/kabar.js` | Bermain bersama: posisi, nama, dan lambaian pemain lain lewat kemampuan `room` dan `user` artifact Claude. `db` menjadi jalur cadangan (`hadir/`) dan tempat catatan sambungan (`diagnosa/`, tanpa nama). Di luar artifact bagian ini diam. Untuk server sendiri, ganti fungsi `sambung` dan `kirim`. |
+| `src/bersama.js`, `src/kabar.js` | Bermain bersama: posisi, nama, dan lambaian pemain lain lewat kemampuan `room` dan `user` artifact Claude. `db` menjadi jalur cadangan (`hadir/`) dan tempat catatan sambungan (`diagnosa/`, tanpa nama). Di luar artifact bagian ini diam. |
+| `server/index.mjs`, `src/soket.js` | Server multipemain sendiri dan sambungan game ke sana. Dipakai otomatis kalau halaman disajikan oleh server itu. |
 | `src/tokoh.js` | Karakter pemain dan penjaga agar kamera orang ketiga tidak menembus tembok atau atap. |
 | `src/audio.js` | Suara sungai, burung, langkah, sirene, peluit, dan uap kereta. |
 

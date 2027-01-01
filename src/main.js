@@ -225,6 +225,13 @@ function geserMulai() {
     if (!penuh(nx, nz) && bebas(nx, nz)) Object.assign(main, { x: nx, z: nz, y: tinggi(nx, nz) });
   }
 }
+// Nama hanya ditanyakan saat bermain lewat server sendiri; di artifact namanya dari akun Claude.
+try { $('nama').value = localStorage.getItem('nama') || ''; } catch { /* penyimpanan dimatikan */ }
+function beriNama() {
+  const n = $('nama').value.trim(); bersama.namai(n); $('nama').blur();
+  try { localStorage.setItem('nama', n); } catch { /* penyimpanan dimatikan */ }
+}
+$('nama').onkeydown = (e) => { if (e.key === 'Enter' && !$('btn-mulai').disabled) $('btn-mulai').click(); };
 function saatPemainBerubah(orang) {
   const n = orang.length; $('btn-salam').firstElementChild.textContent = n ? 'Lambai' : 'Pemain'; $('jumlah').textContent = n + 1;
   if (bersama) $('hadir').textContent = bersama.status();
@@ -326,7 +333,7 @@ $('btn-suara').onclick = (e) => {
   const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
   e.currentTarget.setAttribute('aria-pressed', on); e.currentTarget.textContent = `Suara: ${on ? 'nyala' : 'mati'}`; setSuara(on);
 };
-$('btn-mulai').onclick = () => { mulaiSuara(); geserMulai(); tampil('jalan'); };
+$('btn-mulai').onclick = () => { mulaiSuara(); beriNama(); geserMulai(); tampil('jalan'); };
 $('cara').textContent = sentuh
   ? 'Geser jempol kiri untuk berjalan, jempol kanan untuk melihat sekeliling.'
   : 'W A S D atau panah untuk berjalan, seret mouse untuk melihat, Shift untuk lari, E untuk membaca. B untuk naik sepeda atau motor, V untuk ganti kamera, C untuk kamera otomatis atau bebas, M untuk peta. Kalau ada pemain lain, H untuk melambaikan tangan.';
@@ -483,7 +490,7 @@ async function siap() {
   await new Promise((r) => setTimeout(r, 30));
   dunia = buildWorld(scene, sentuh, { main, kendara, camera, tampil, gantiKendaraan, tenang }); penjaga = buatPenjaga(scene);
   ramai = buatKeramaian(scene, { dunia, penjaga, main, camera, kendara, sentuh, batas: BOUNDS, klakson, bunyiLalu, arah: () => arahTokoh });
-  bersama = buatBersama(scene, { main, kendara, camera, tokoh, penjaga, batas: BOUNDS, sentuh, arah: () => arahTokoh, saatBerubah: saatPemainBerubah });
+  bersama = buatBersama(scene, { main, kendara, camera, tokoh, penjaga, batas: BOUNDS, sentuh, arah: () => arahTokoh, saatBerubah: saatPemainBerubah, saatServer: () => { $('baris-nama').hidden = false; } });
   saatPemainBerubah(bersama.daftar());
   ukur(); hitung(); gambarPeta();
   renderer.shadowMap.autoUpdate = false;
