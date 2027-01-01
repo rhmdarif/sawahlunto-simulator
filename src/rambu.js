@@ -1,7 +1,7 @@
 import { M, bahan, sign } from './materials.js';
 import { tinggi } from './kota.js';
 
-// Rambu di ujung Jl. A. Yani. Aturannya sendiri ada di jalur.js.
+// Rambu di ujung utara Jl. A. Yani dan ujung selatan Jl. Yos Sudarso. Aturannya sendiri ada di jalur.js.
 export function rambuJalan(b, put) {
   let merah = bahan('#c4211c'),
     biru = bahan('#1f5fa8'),
@@ -33,11 +33,13 @@ export function rambuJalan(b, put) {
           [-0.06, 2.66, 0.1],
         ]);
       });
-  for (let [e, t] of [
-    [-38, -19.3],
-    [-44.6, -17.1],
+  for (let [e, t, r] of [
+    [-38, -19.3, -2.826],
+    [-44.6, -17.1, -2.826],
+    [69.3, 287, 0.14],
+    [63.3, 285.5, 0.14],
   ])
-    tiang(e, t, -2.826, () => {
+    tiang(e, t, r, () => {
       larang();
       put(sign('DILARANG MASUK', { w: 1.05, h: 0.22, bg: '#fffdf6', fg: '#8f2a22' }), 0, 1.86, 0.08);
     });
@@ -81,17 +83,27 @@ export function rambuJalan(b, put) {
   ]);
 }
 
-// Pengingat untuk pemain yang berkendara melawan arah.
+// Pengingat untuk pemain yang berkendara melawan arah: mulut jalan, arah masuk yang dilarang, pesan.
+const LARANGAN = [
+  [-44.2, -27.1, 0.31, 0.95, 'Dilarang masuk. Belok kiri ke arah gereja.'],
+  [67.5, 297.6, -0.14, -0.99, 'Dilarang masuk. Ambil kiri ke Jl. A. Yani.'],
+];
 let pesanRambu = 0;
 export function ingatRambu(dt, main, kendara) {
   let n = document.getElementById('rambu'),
     r = -Math.sin(main.yaw),
-    i = -Math.cos(main.yaw),
-    a = main.x + 44.2,
-    o = main.z + 27.1,
-    s = a * 0.31 + o * 0.95,
-    c = Math.abs(a * 0.95 - o * 0.31);
-  kendara.jenis && main.mode === 'jalan' && c < 4 && s > -2 && s < 30 && r * 0.31 + i * 0.95 > 0.5 && (pesanRambu = 2.5);
+    i = -Math.cos(main.yaw);
+  if (kendara.jenis && main.mode === 'jalan')
+    for (let [x, z, u, v, pesan] of LARANGAN) {
+      let a = main.x - x,
+        o = main.z - z,
+        s = a * u + o * v,
+        c = Math.abs(a * v - o * u);
+      if (c < 4 && s > -2 && s < 30 && r * u + i * v > 0.5) {
+        pesanRambu = 2.5;
+        n.textContent !== pesan && (n.textContent = pesan);
+      }
+    }
   pesanRambu -= dt;
   let l = pesanRambu > 0 && main.mode === 'jalan';
   n.hidden === l && (n.hidden = !l);

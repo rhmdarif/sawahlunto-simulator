@@ -18,7 +18,7 @@ Prototipe R&D: wisata sejarah virtual kota tua Sawahlunto, satu level, berjalan 
 | `src/kotatua.js` | Rupa jalan di seluruh kota: kanstin, garis, tiang listrik, pagar, tembok penahan, ruko gonjong, lapangan, pelataran pasar, halaman silo. |
 | `src/wisata.js` | Objek wisata tambahan: Rumah Pek Sin Kek, Roemah Komidi, Hotel Ombilin, gerbang Santa Lucia dan Museum Tambang, Tugu M. Yamin, Taman Koncek, penanda tiga museum budaya. |
 | `src/kereta.js`, `src/film.js` | Gerbong Mak Itam yang bisa dinaiki, kendali filmnya, dan gambar serta narasi tiap bab film. |
-| `src/rambu.js` | Rambu dilarang masuk dan belok kiri di Jl. A. Yani, serta peringatan bagi pemain yang melawan arah. |
+| `src/rambu.js` | Rambu dilarang masuk di Jl. A. Yani dan Jl. Yos Sudarso, rambu belok kiri, serta peringatan bagi pemain yang melawan arah. |
 | `src/lintasan.js` | Pita jalan menerus dengan tikungan mulus. |
 | `src/kota.js` | Jalan, sungai, jembatan, rel, rumah, bukit, pohon dari data peta. |
 | `src/peta-data.js` | Data peta. Dasarnya dari `python peta/olah.py` dan `peta/osm.json`, lalu disunting lagi di luar skrip itu. **Jangan jalankan ulang `olah.py` tanpa cadangan**, lihat di bawah. |
@@ -26,7 +26,7 @@ Prototipe R&D: wisata sejarah virtual kota tua Sawahlunto, satu level, berjalan 
 | `src/materials.js` | Warna, tekstur, dan papan tulisan (semua dibuat lewat kode). |
 | `src/main.js` | Kontrol, berkendara (tombol B), kamera (orang pertama dan ketiga, tombol V; otomatis atau bebas, tombol C), panel, dan peta. |
 | `src/kendaraan.js` | Model dan sifat jalan sepeda dan sepeda motor (kecepatan, rem, belok). |
-| `src/jalur.js` | Jaringan lajur kendaraan dari data jalan OpenStreetMap, serta aturan satu arah Jl. A. Yani. |
+| `src/jalur.js` | Jaringan lajur kendaraan dari data jalan OpenStreetMap, serta aturan satu arah Jl. Yos Sudarso (ke selatan), Jl. A. Yani (ke utara), dan penghubungnya di dekat pasar. |
 | `src/keramaian.js`, `src/orang.js` | Lalu lintas, pejalan kaki, warga yang berkumpul, sepak bola, dan cara menggambarnya. |
 | `src/tokoh.js` | Karakter pemain dan penjaga agar kamera orang ketiga tidak menembus tembok atau atap. |
 | `src/audio.js` | Suara sungai, burung, langkah, sirene, peluit, dan uap kereta. |

@@ -37,8 +37,9 @@ export function buatJaringan(batas, lebarMin = 5) {
   return { ruas, simpul };
 }
 
-// Aturan lalu lintas: Jl. A. Yani (jalan nomor 2) satu arah ke utara; dari utara wajib belok kiri ke arah gereja.
-export const SATU_ARAH = { 2: 1 };
+// Aturan lalu lintas, sama dengan `oneway` di OpenStreetMap: Jl. Yos Sudarso (jalan nomor 1) satu arah ke selatan, Jl. A. Yani (2) ke utara,
+// dan penghubungnya di dekat pasar (3) dari Yos Sudarso ke A. Yani. Dari utara wajib belok kiri ke arah gereja.
+export const SATU_ARAH = { 1: 1, 2: 1, 3: 1 };
 const WAJIB = { '85|1': [1] }; // `nomor jalan|arah` -> jalan yang boleh dimasuki di simpang itu
 const SIMPANG_YANI = kunci(-44.2, -27.1);
 // Dari ruas [dari, a], bolehkah masuk ke ruas n searah `arah`?
