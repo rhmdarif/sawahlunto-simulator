@@ -12,7 +12,7 @@ const bulat = (n, k = 100) => Math.round(n * k) / k;
 
 export function buatBersama(scene, { main, kendara, camera, tokoh, penjaga, batas, sentuh, arah, saatBerubah }) {
   const lain = new Map(), wadah = document.getElementById('nama-pemain'), kabarEl = document.getElementById('kabar'), v3 = new THREE.Vector3();
-  let room = null, user = null, keadaan = 'menyambung', rekonsiliasi = 0, salam = 0, lambai = 0, terakhir = '', kirimLagi = 0, kabarSisa = 0, siapSejak = Infinity;
+  let room = null, user = null, keadaan = 'menyambung', rekonsiliasi = 0, hadir = 0, galat = '', salam = 0, lambai = 0, terakhir = '', kirimLagi = 0, kabarSisa = 0, siapSejak = Infinity;
   const kabar = (t) => { kabarEl.textContent = t; kabarEl.hidden = false; kabarSisa = 3.5; };
   const daftar = () => [...lain.values()].filter((o) => o.riwayat.length).map((o) => ({ kunci: o.kunci, nama: o.nama, x: o.kini.x, y: o.kini.y, z: o.kini.z, yaw: o.kini.yaw, jeda: o.kini.mode === 'jeda' }));
 
@@ -67,14 +67,14 @@ export function buatBersama(scene, { main, kendara, camera, tokoh, penjaga, bata
     const k = kendara.jenis, m = document.hidden ? 'jeda' : main.mode === 'kereta' ? 'kereta' : main.mode === 'jalan' ? 'jalan' : 'baca';
     const p = { x: bulat(main.x), y: bulat(tokoh.position.y), z: bulat(main.z), a: bulat(sudut(arah())), v: bulat(k ? kendara.laju : kendara.kaki || 0, 10), k: k || null, s: k ? bulat(kendara.setir) : null, g: k ? bulat(kendara.miring) : null, t: k ? bulat(kendara.tanjak) : null, h: salam, m };
     const s = JSON.stringify(p); if (s === terakhir) return;
-    terakhir = s; kirimLagi = kini + KIRIM; room.presence(p).catch(() => {});
+    terakhir = s; kirimLagi = kini + KIRIM; room.presence(p).then(() => '', (e) => e?.code || '?').then((g) => { if (g !== galat) { galat = g; saatBerubah(daftar()); } });
   }
   document.addEventListener('visibilitychange', () => { kirimLagi = 0; kirim(performance.now()); });
 
   function jalan(dt) {
     const kini = performance.now(); kirim(kini);
     if (room && kini > rekonsiliasi) { // kalau ada kabar yang terlewat, daftar resmi yang dipakai
-      rekonsiliasi = kini + 1500; const ada = room.peers().filter((p) => p.kind === 'viewer' && !p.sameTab); let beda = false;
+      rekonsiliasi = kini + 1500; const ada = room.peers().filter((p) => p.kind === 'viewer' && !p.sameTab); let beda = ada.length !== hadir; hadir = ada.length;
       for (const p of ada) if (!lain.get(p.peer)?.riwayat.length && terima(p)) beda = true;
       for (const k of [...lain.keys()]) if (!ada.some((p) => p.peer === k)) { buang(k); beda = true; }
       if (beda) kenali();
@@ -109,8 +109,9 @@ export function buatBersama(scene, { main, kendara, camera, tokoh, penjaga, bata
   // Keadaan sambungan dalam kalimat, supaya pemain tahu kenapa tidak ada orang lain.
   const status = () => {
     const n = daftar().length;
+    if (galat && room) return `Posisi Anda gagal dikirim ke pemain lain (${galat}).`;
     if (n) return `Tersambung. ${n} pemain lain sedang di kota.`;
-    if (keadaan === 'tersambung') return 'Tersambung. Belum ada pemain lain yang masuk ke kota.';
+    if (keadaan === 'tersambung') return hadir ? `Tersambung. ${hadir} perangkat lain terhubung, tetapi belum masuk ke kota.` : 'Tersambung. Tidak ada perangkat lain yang terhubung.';
     if (keadaan === 'menyambung') return 'Menyambungkan ke pemain lain…';
     if (keadaan === 'terputus') return 'Sambungan ke pemain lain terputus, sedang dicoba lagi.';
     if (keadaan === 'luar') return 'Main sendiri: halaman ini dibuka di luar Claude.';
